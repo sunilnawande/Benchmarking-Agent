@@ -1246,6 +1246,8 @@ def format_multichase_results_table(system_info, records):
     win_ram = f"{system_info['windows_ram_gb']:.2f} GB" if system_info.get("windows_ram_gb") is not None else "Not available"
     wsl_ram = f"{system_info['memory_gb']:.2f} GB" if system_info.get("memory_gb") is not None else "Not available"
     compiler = system_info.get("compiler") or "Not detected"
+    os_version = benchmark_engine.format_os_version(system_info)
+    kernel_version = benchmark_engine.format_kernel_version(system_info)
 
     lines = [
         "=" * 80,
@@ -1257,6 +1259,8 @@ def format_multichase_results_table(system_info, records):
         "-" * 80,
         f"Model / Host   : {model_host}",
         f"Processor      : {system_info.get('cpu') or 'Unknown'}",
+        f"OS Version     : {os_version}",
+        f"Kernel Version : {kernel_version}",
         f"Compiler       : {compiler}",
         f"Win / WSL RAM  : {win_ram} / {wsl_ram}",
         f"Cores / Threads: {cores_threads} (Host) | Test Cap: {cap_label}",

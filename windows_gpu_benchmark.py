@@ -29,16 +29,34 @@ def _windows_path(path: Path) -> str:
 def _append_result(record: dict[str, Any]) -> None:
     if RESULTS_FILE.exists():
         try:
-            records = json.loads(RESULTS_FILE.read_text(encoding="utf-8"))
+            payload = json.loads(RESULTS_FILE.read_text(encoding="utf-8"))
         except (json.JSONDecodeError, OSError) as exc:
             raise RuntimeError(f"Cannot safely read {RESULTS_FILE}: {exc}") from exc
-        if not isinstance(records, list):
-            raise RuntimeError("results.json must contain a JSON list; refusing to overwrite it.")
+        if isinstance(payload, list):
+            payload = {"system_info": {}, "results": payload}
+        elif isinstance(payload, dict):
+            target_key = next(
+                (k for k in ("results", "runs", "agent_runs") if isinstance(payload.get(k), list)),
+                None,
+            )
+            if target_key is None:
+                if "results" not in payload:
+                    payload["results"] = []
+                    target_key = "results"
+                else:
+                    raise RuntimeError("results.json 'results' field must be a JSON list; refusing to overwrite it.")
+            payload[target_key].append(record)
+            temp_file = RESULTS_FILE.with_suffix(".json.tmp")
+            temp_file.write_text(json.dumps(payload, indent=2), encoding="utf-8")
+            temp_file.replace(RESULTS_FILE)
+            return
+        else:
+            raise RuntimeError("results.json must contain a JSON object or list; refusing to overwrite it.")
     else:
-        records = []
-    records.append(record)
+        payload = {"system_info": {}, "results": []}
+    payload["results"].append(record)
     temp_file = RESULTS_FILE.with_suffix(".json.tmp")
-    temp_file.write_text(json.dumps(records, indent=2), encoding="utf-8")
+    temp_file.write_text(json.dumps(payload, indent=2), encoding="utf-8")
     temp_file.replace(RESULTS_FILE)
 
 

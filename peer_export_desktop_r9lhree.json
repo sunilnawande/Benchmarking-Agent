@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-10 11:57:51 IST",
+  "generated_at": "2026-12-10 13:18:22 IST",
   "system": {
     "hostname": "DESKTOP-R9LHREE",
     "manufacturer": "LENOVO",
@@ -11,6 +11,10 @@
     "pinned_cpus": "0-3",
     "windows_ram": "14.83 GB",
     "wsl_ram": "7.18 GB",
+    "os_version": "Ubuntu 26.04.1 LTS | Microsoft Windows 11 Pro (10.0.26300)",
+    "windows_os": "Microsoft Windows 11 Pro",
+    "windows_os_version": "10.0.26300",
+    "kernel_version": "6.18.58.1-microsoft-standard-WSL2 (#1 SMP PREEMPT_DYNAMIC Tue Oct 27 00:24:11 UTC 2026)",
     "os_kernel": "6.18.58.1-microsoft-standard-WSL2 (x86_64)"
   },
   "summary": {
@@ -25,8 +29,8 @@
       "command": "./multichase -m 256m -s 64 -n 5 -a",
       "pinned_cpus": "0-3",
       "benchmark_cores": 4,
-      "result": "106.500 ns",
-      "elapsed_sec": 4.44,
+      "result": "97.889 ns",
+      "elapsed_sec": 4.14,
       "status": "SUCCESS"
     },
     {
@@ -35,8 +39,8 @@
       "command": "./multiload -c simple -m 256m -s 64 -n 2 -a",
       "pinned_cpus": "0-3",
       "benchmark_cores": 4,
-      "result": "97.978 ns",
-      "elapsed_sec": 10.71,
+      "result": "93.582 ns",
+      "elapsed_sec": 10.72,
       "status": "SUCCESS"
     },
     {
@@ -45,8 +49,8 @@
       "command": "./multiload -l stream-sum -m 256m -t 2 -n 2",
       "pinned_cpus": "0-3",
       "benchmark_cores": 4,
-      "result": "23024.00 MiB/s",
-      "elapsed_sec": 10.79,
+      "result": "23124.00 MiB/s",
+      "elapsed_sec": 10.67,
       "status": "SUCCESS"
     },
     {
@@ -55,8 +59,8 @@
       "command": "./multiload -c chaseload -l stream-sum -m 256m -t 2 -n 2 -a",
       "pinned_cpus": "0-3",
       "benchmark_cores": 4,
-      "result": "141.169 ns latency | 12192.00 MiB/s load",
-      "elapsed_sec": 10.59,
+      "result": "139.661 ns latency | 12576.00 MiB/s load",
+      "elapsed_sec": 10.56,
       "status": "SUCCESS"
     },
     {
@@ -65,8 +69,8 @@
       "command": "./fairness -n 5",
       "pinned_cpus": "0-3",
       "benchmark_cores": 4,
-      "result": "Unrelaxed 112.060 ns | Relaxed 155.380 ns",
-      "elapsed_sec": 6.02,
+      "result": "Unrelaxed 112.500 ns | Relaxed 150.620 ns",
+      "elapsed_sec": 6.01,
       "status": "SUCCESS"
     },
     {
@@ -75,20 +79,20 @@
       "command": "./pingpong -u",
       "pinned_cpus": "0-3",
       "benchmark_cores": 4,
-      "result": "Avg 297.983 ns (min 290.900, max 305.100)",
-      "elapsed_sec": 7.52,
+      "result": "Avg 294.350 ns (min 290.900, max 297.800)",
+      "elapsed_sec": 7.51,
       "status": "SUCCESS"
     }
   ],
   "extra_benchmarks": {
-    "cpu_single_events_per_second": 738.99,
-    "cpu_multi_events_per_second": 2115.87,
+    "cpu_single_events_per_second": 756.95,
+    "cpu_multi_events_per_second": 2083.31,
     "cpu_multi_threads": 4,
-    "disk_sequential_read_mib_s": 748.5,
-    "disk_sequential_write_mib_s": 460.4,
-    "network_latency_ms": 26.593,
-    "gpu_compute_gflops": 317.5,
-    "gpu_readback_mib_s": 10683.6,
-    "overall_score": 62.5
+    "disk_sequential_read_mib_s": 719.1,
+    "disk_sequential_write_mib_s": 475.8,
+    "network_latency_ms": 13.118,
+    "gpu_compute_gflops": 317.2,
+    "gpu_readback_mib_s": 6113.5,
+    "overall_score": 63.4
   }
 }

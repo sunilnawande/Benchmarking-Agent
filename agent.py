@@ -200,21 +200,43 @@ PROGRAMS = {
 # SYSTEM INFORMATION
 # ==================================================
 
+def _detect_linux_os_version():
+    """Detect human-readable Linux/WSL distribution version from /etc/os-release."""
+    os_release = Path("/etc/os-release")
+    if os_release.is_file():
+        try:
+            values = {}
+            for line in os_release.read_text(encoding="utf-8", errors="ignore").splitlines():
+                if "=" in line and not line.lstrip().startswith("#"):
+                    k, v = line.split("=", 1)
+                    values[k.strip()] = v.strip().strip('"').strip("'")
+            if values.get("PRETTY_NAME"):
+                return values["PRETTY_NAME"]
+            if values.get("NAME") and values.get("VERSION_ID"):
+                return f"{values['NAME']} {values['VERSION_ID']}"
+        except OSError:
+            pass
+    return platform.platform()
+
+
 def _detect_windows_host_info():
-    """Collect Manufacturer, Model, physical cores/threads, and host RAM when running under WSL."""
+    """Collect Manufacturer, Model, OS version, physical cores/threads, and host RAM when running under WSL."""
     powershell_bin = shutil.which("powershell.exe")
     if not powershell_bin:
         return {}
     script = (
         "$cs=Get-CimInstance Win32_ComputerSystem; "
         "$cpu=Get-CimInstance Win32_Processor | Select-Object -First 1; "
+        "$os=Get-CimInstance Win32_OperatingSystem | Select-Object -First 1; "
         "[pscustomobject]@{"
         "manufacturer=$cs.Manufacturer;"
         "model=$cs.Model;"
         "windows_ram_bytes=$cs.TotalPhysicalMemory;"
         "processor=$cpu.Name;"
         "physical_cores=$cpu.NumberOfCores;"
-        "host_threads=$cpu.NumberOfLogicalProcessors"
+        "host_threads=$cpu.NumberOfLogicalProcessors;"
+        "windows_os=$os.Caption;"
+        "windows_os_version=$os.Version"
         "} | ConvertTo-Json -Compress"
     )
     try:
@@ -242,9 +264,96 @@ def _detect_windows_host_info():
             "physical_cores": payload.get("physical_cores"),
             "host_threads": payload.get("host_threads"),
             "windows_ram_gb": win_gb,
+            "windows_os": (payload.get("windows_os") or "").strip() or None,
+            "windows_os_version": (payload.get("windows_os_version") or "").strip() or None,
         }
     except Exception:
         return {}
+
+
+def format_os_version(sys_info):
+    """Return a concise combined OS version string from system_info metadata."""
+    info = sys_info or {}
+    linux_os = info.get("os_version") or info.get("operating_system")
+    win_os = info.get("windows_os")
+    win_ver = info.get("windows_os_version")
+    win_label = f"{win_os} ({win_ver})" if win_os and win_ver else (win_os or win_ver)
+    if linux_os and win_label:
+        return f"{linux_os} | {win_label}"
+    return linux_os or win_label or "Unknown"
+
+
+def format_kernel_version(sys_info):
+    """Return a readable kernel version string from system_info metadata."""
+    info = sys_info or {}
+    kernel = info.get("kernel")
+    kernel_ver = info.get("kernel_version")
+    if kernel_ver and kernel and not str(kernel_ver).startswith(str(kernel)):
+        return f"{kernel} ({kernel_ver})"
+    return kernel_ver or kernel or "Unknown"
+
+
+def _load_results_document():
+    """Load unified {system_info, results} document from results.json (migrating legacy formats)."""
+    records = []
+    system_info = {}
+    extra = {}
+
+    if RESULTS_FILE.exists():
+        try:
+            data = json.loads(RESULTS_FILE.read_text(encoding="utf-8"))
+        except (json.JSONDecodeError, OSError):
+            print("Warning: Existing results.json could not be read (malformed JSON).")
+            data = []
+
+        if isinstance(data, list):
+            records = data
+        elif isinstance(data, dict):
+            if isinstance(data.get("system_info"), dict):
+                system_info = dict(data["system_info"])
+            elif isinstance(data.get("system"), dict):
+                system_info = dict(data["system"])
+            for key in ("results", "runs", "agent_runs"):
+                if isinstance(data.get(key), list):
+                    records = list(data[key])
+                    break
+            for k, v in data.items():
+                if k not in {"system_info", "system", "results", "runs", "agent_runs"}:
+                    extra[k] = v
+
+    if not system_info and SYSTEM_FILE.exists():
+        try:
+            legacy_sys = json.loads(SYSTEM_FILE.read_text(encoding="utf-8"))
+            if isinstance(legacy_sys, dict):
+                system_info = legacy_sys
+        except (json.JSONDecodeError, OSError):
+            pass
+
+    doc = {"system_info": system_info, "results": records}
+    doc.update(extra)
+    return doc
+
+
+def _save_results_document(doc):
+    """Persist unified {system_info, results} document to results.json atomically."""
+    payload = {
+        "system_info": doc.get("system_info") if isinstance(doc.get("system_info"), dict) else {},
+        "results": doc.get("results") if isinstance(doc.get("results"), list) else [],
+    }
+    for k, v in doc.items():
+        if k not in {"system_info", "results"}:
+            payload[k] = v
+    temp_file = RESULTS_FILE.with_suffix(".json.tmp")
+    temp_file.write_text(json.dumps(payload, indent=4), encoding="utf-8")
+    temp_file.replace(RESULTS_FILE)
+
+
+def get_system_info():
+    """Return saved system_info from results.json, detecting it if not yet stored."""
+    doc = _load_results_document()
+    if doc.get("system_info"):
+        return doc["system_info"]
+    return detect_system_info()
 
 
 def detect_system_info():
@@ -272,34 +381,63 @@ def detect_system_info():
     except (OSError, ValueError):
         pass
 
+    doc = _load_results_document()
+    prev_info = doc.get("system_info") or {}
     is_wsl = "microsoft" in platform.release().lower()
     host_info = _detect_windows_host_info() if is_wsl else {}
+
+    # Fallback for Windows OS metadata from latest gpu_d3d record if PowerShell wasn't reachable.
+    gpu_os = {}
+    if is_wsl and (not host_info.get("windows_os") or not host_info.get("windows_os_version")):
+        for rec in reversed(doc.get("results") or []):
+            if rec.get("benchmark") == "gpu_d3d" and isinstance(rec.get("operating_system"), dict):
+                gpu_os = rec["operating_system"]
+                break
+
     logical = os.cpu_count()
     bench_cores = benchmark_core_limit(logical)
     cpu_mask = pinned_cpu_mask(bench_cores) if shutil.which("taskset") else None
+    kernel_release = platform.release()
+    kernel_build = platform.version()
+
+    detected_host = platform.node()
+    if detected_host in {"", "sandbox", "localhost"} and prev_info.get("hostname"):
+        hostname = prev_info.get("hostname")
+    else:
+        hostname = detected_host or prev_info.get("hostname")
 
     info = {
-        "hostname": platform.node() or None,
-        "manufacturer": host_info.get("manufacturer"),
-        "model": host_info.get("model"),
-        "cpu": host_info.get("windows_processor") or cpu,
+        "hostname": hostname,
+        "manufacturer": host_info.get("manufacturer") or prev_info.get("manufacturer"),
+        "model": host_info.get("model") or prev_info.get("model"),
+        "cpu": host_info.get("windows_processor") or (prev_info.get("cpu") if prev_info.get("cpu") and prev_info.get("cpu") != "Unknown CPU" else None) or cpu,
         "compiler": _detect_compiler(),
         "architecture": platform.machine(),
-        "physical_cores": host_info.get("physical_cores"),
-        "host_threads": host_info.get("host_threads"),
+        "physical_cores": host_info.get("physical_cores") or prev_info.get("physical_cores"),
+        "host_threads": host_info.get("host_threads") or prev_info.get("host_threads"),
         "logical_cpus": logical,
         "benchmark_cores": bench_cores,
         "pinned_cpus": cpu_mask,
-        "windows_ram_gb": host_info.get("windows_ram_gb"),
+        "windows_ram_gb": host_info.get("windows_ram_gb") if host_info.get("windows_ram_gb") is not None else prev_info.get("windows_ram_gb"),
         "memory_gb": memory_gb,
+        "os_version": _detect_linux_os_version(),
+        "windows_os": host_info.get("windows_os") or prev_info.get("windows_os") or gpu_os.get("Caption"),
+        "windows_os_version": host_info.get("windows_os_version") or prev_info.get("windows_os_version") or gpu_os.get("Version"),
         "operating_system": platform.platform(),
-        "kernel": platform.release(),
+        "kernel": kernel_release,
+        "kernel_version": f"{kernel_release} ({kernel_build})" if kernel_build else kernel_release,
         "python_version": platform.python_version(),
         "wsl": is_wsl,
         "detected_at": datetime.now(IST).isoformat(timespec="seconds"),
     }
 
-    SYSTEM_FILE.write_text(json.dumps(info, indent=4))
+    doc["system_info"] = info
+    _save_results_document(doc)
+    if SYSTEM_FILE.exists():
+        try:
+            SYSTEM_FILE.unlink()
+        except OSError:
+            pass
     return info
 
 
@@ -321,64 +459,28 @@ def _backup_corrupt_results():
 
 
 def load_data():
-
-    if not RESULTS_FILE.exists():
-        return []
-
-    try:
-        data = json.loads(RESULTS_FILE.read_text(encoding="utf-8"))
-    except (json.JSONDecodeError, OSError):
-        print("Warning: Existing results.json could not be read (malformed JSON).")
-        return []
-
-    if isinstance(data, list):
-        return data
-
-    if isinstance(data, dict):
-        for key in ("results", "runs", "agent_runs"):
-            if isinstance(data.get(key), list):
-                return data[key]
-
-    return []
+    return _load_results_document()["results"]
 
 
 def save_record(record):
 
     if RESULTS_FILE.exists():
         try:
-            data = json.loads(RESULTS_FILE.read_text(encoding="utf-8"))
-        except (json.JSONDecodeError, OSError):
+            raw = json.loads(RESULTS_FILE.read_text(encoding="utf-8"))
+            if not isinstance(raw, (list, dict)):
+                raise ValueError("Unexpected results.json root type")
+        except (json.JSONDecodeError, OSError, ValueError):
             backup_path = _backup_corrupt_results()
             if backup_path:
                 print(f"Warning: Malformed results.json preserved at {backup_path}")
-            data = []
+            doc = {"system_info": {}, "results": []}
+        else:
+            doc = _load_results_document()
     else:
-        data = []
+        doc = _load_results_document()
 
-    if isinstance(data, list):
-        data.append(record)
-
-    elif isinstance(data, dict):
-
-        key = None
-
-        for candidate in ("results", "runs", "agent_runs"):
-            if isinstance(data.get(candidate), list):
-                key = candidate
-                break
-
-        if key is None:
-            key = "agent_runs"
-            data[key] = []
-
-        data[key].append(record)
-
-    else:
-        data = [record]
-
-    temp_file = RESULTS_FILE.with_suffix(".json.tmp")
-    temp_file.write_text(json.dumps(data, indent=4), encoding="utf-8")
-    temp_file.replace(RESULTS_FILE)
+    doc["results"].append(record)
+    _save_results_document(doc)
 
 
 def get_all_records():

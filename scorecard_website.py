@@ -84,6 +84,16 @@ def _fmt_precise(value, digits=3, suffix=""):
 
 
 def _load_system_info():
+    results_file = BASE_DIR / "results.json"
+    if results_file.is_file():
+        try:
+            data = json.loads(results_file.read_text(encoding="utf-8"))
+            if isinstance(data, dict):
+                sys_data = data.get("system_info") or data.get("system")
+                if isinstance(sys_data, dict) and sys_data:
+                    return sys_data
+        except Exception:
+            pass
     sys_file = BASE_DIR / "system_info.json"
     if not sys_file.is_file():
         return {}
@@ -175,11 +185,18 @@ def generate_scorecard_website(data, open_browser=True):
         if bench_cores and pinned_cpus
         else (f"{bench_cores} cores" if bench_cores else "Not capped")
     )
+    import agent as benchmark_engine
+
+    os_version = benchmark_engine.format_os_version(sys_info)
+    kernel_version = benchmark_engine.format_kernel_version(sys_info)
+
     sys_rows = "".join(
         f"<tr><th>{escape(k)}</th><td>{escape(str(v))}</td></tr>"
         for k, v in [
             ("Model / Host", model_host),
             ("Processor", sys_info.get("cpu") or "Unknown"),
+            ("OS Version", os_version),
+            ("Kernel Version", kernel_version),
             ("Compiler", sys_info.get("compiler") or "Not detected"),
             ("Cores / Threads", cores_threads),
             ("Benchmark core cap", bench_cap),

@@ -234,8 +234,9 @@ def parse_disha_text(path: Path = DISHA_FILE) -> dict:
     if match:
         specs["Report date"] = match.group(1).strip()
     for key, label in (
-        ("OS", "Linux kernel"),
-        ("Kernel", "Linux kernel"),
+        ("OS", "OS version"),
+        ("OS details", "OS version"),
+        ("Kernel", "Kernel version"),
         ("CPU model", "Processor"),
         ("CPU logical cores", "Logical processors"),
         ("Logical CPU cores", "Logical processors"),
@@ -247,6 +248,8 @@ def parse_disha_text(path: Path = DISHA_FILE) -> dict:
         match = re.search(rf"^{re.escape(key)}:\s*(.+)$", sys_text, re.MULTILINE)
         if match:
             specs[label] = match.group(1).strip()
+    if "Kernel version" in specs and "Linux kernel" not in specs:
+        specs["Linux kernel"] = specs["Kernel version"]
 
     results = {}
     commands = {}
@@ -381,7 +384,9 @@ def _parse_results_list_json(payload: dict, report_path: Path, peer_name: str) -
         "Pinned CPUs": sys_info.get("pinned_cpus"),
         "Windows RAM": sys_info.get("windows_ram"),
         "WSL-visible RAM": sys_info.get("wsl_ram"),
-        "Linux kernel": sys_info.get("os_kernel") or "Unknown",
+        "OS version": sys_info.get("os_version") or sys_info.get("operating_system") or sys_info.get("windows_os"),
+        "Kernel version": sys_info.get("kernel_version") or sys_info.get("os_kernel") or "Unknown",
+        "Linux kernel": sys_info.get("os_kernel") or sys_info.get("kernel_version") or "Unknown",
         "Caches": sys_info.get("caches"),
     }
     extra_bench = payload.get("extra_benchmarks") or {}
@@ -709,6 +714,124 @@ def _parse_v2_results_dict_json(payload: dict, report_path: Path, peer_name: str
     }
 
 
+def _parse_merged_results_json(payload: dict | list, report_path: Path, peer_name: str) -> dict:
+    """Parse a unified results.json report containing system_info + raw benchmark records."""
+    if isinstance(payload, list):
+        records = [r for r in payload if isinstance(r, dict)]
+        sys_info = {}
+        for rec in reversed(records):
+            if isinstance(rec.get("system_info"), dict) and rec["system_info"]:
+                sys_info = rec["system_info"]
+                break
+    else:
+        records = [r for r in (payload.get("results") or payload.get("runs") or payload.get("agent_runs") or []) if isinstance(r, dict)]
+        sys_info = payload.get("system_info") or payload.get("system") or {}
+
+    latest = _latest_by_key(records)
+    scorecard = performance_scoring.build_scorecard(records)
+    meas = scorecard.get("measurements", {})
+
+    cores = sys_info.get("physical_cores")
+    threads = sys_info.get("host_threads") or sys_info.get("logical_cpus")
+    win_ram = f"{sys_info['windows_ram_gb']:.2f} GB" if sys_info.get("windows_ram_gb") is not None else sys_info.get("windows_ram")
+    wsl_ram = f"{sys_info['memory_gb']:.2f} GB" if sys_info.get("memory_gb") is not None else sys_info.get("wsl_ram")
+    report_date = sys_info.get("detected_at") or (records[-1].get("timestamp") if records else None) or "unknown"
+
+    specs = {
+        "Colleague name": peer_name,
+        "Report date": report_date,
+        "Hostname": sys_info.get("hostname"),
+        "Manufacturer": sys_info.get("manufacturer"),
+        "Model": sys_info.get("model"),
+        "Processor": sys_info.get("cpu") or sys_info.get("processor") or "Unknown",
+        "Compiler": sys_info.get("compiler"),
+        "Physical cores": str(cores) if cores is not None else None,
+        "Logical processors": str(threads or "?"),
+        "Benchmark cores": str(sys_info["benchmark_cores"]) if sys_info.get("benchmark_cores") is not None else None,
+        "Pinned CPUs": sys_info.get("pinned_cpus"),
+        "Windows RAM": win_ram,
+        "WSL-visible RAM": wsl_ram,
+        "OS version": benchmark_engine.format_os_version(sys_info) if sys_info else None,
+        "Kernel version": benchmark_engine.format_kernel_version(sys_info) if sys_info else None,
+        "Linux kernel": sys_info.get("kernel") or sys_info.get("os_kernel") or "Unknown",
+    }
+
+    if meas.get("cpu_single_events_per_second") is not None or meas.get("cpu_multi_events_per_second") is not None:
+        cpu_rec = latest.get("cpu") or {}
+        thr = (
+            (cpu_rec.get("metrics") or {}).get("multi_thread", {}).get("threads")
+            or (cpu_rec.get("config") or {}).get("multi_threads")
+            or sys_info.get("benchmark_cores")
+            or "?"
+        )
+        specs["CPU benchmark"] = (
+            f"{meas.get('cpu_single_events_per_second')} single / "
+            f"{meas.get('cpu_multi_events_per_second')} multi events/s ({thr}T)"
+        )
+    if meas.get("disk_sequential_read_mib_s") is not None or meas.get("disk_sequential_write_mib_s") is not None:
+        specs["Disk benchmark"] = (
+            f"{meas.get('disk_sequential_read_mib_s')} read / "
+            f"{meas.get('disk_sequential_write_mib_s')} write MiB/s"
+        )
+    if meas.get("gpu_compute_gflops") is not None:
+        specs["GPU benchmark"] = (
+            f"{meas.get('gpu_compute_gflops')} GFLOP/s | {meas.get('gpu_readback_mib_s')} MiB/s readback"
+        )
+
+    results = {}
+    commands = {}
+    order = [
+        ("memory_latency", "multichase"),
+        ("multiload_latency", "multiload_latency"),
+        ("memory_bandwidth", "multiload"),
+        ("loaded_latency", "loaded_latency"),
+        ("fairness", "fairness"),
+        ("pingpong", "pingpong"),
+    ]
+    for display_bench, rec_key in order:
+        rec = latest.get(rec_key)
+        if not rec:
+            continue
+        m = rec.get("metrics") or {}
+        cmd_str = _command_str(rec)
+        commands[display_bench] = cmd_str
+        raw_text = _mc_result_text(rec_key, rec)
+        if display_bench in {"memory_latency", "multiload_latency"}:
+            results[display_bench] = {"latency_ns": m.get("latency_ns"), "raw": raw_text, "status": "PASS"}
+        elif display_bench == "memory_bandwidth":
+            results[display_bench] = {"bandwidth_mibs": m.get("average_bandwidth_mibs"), "raw": raw_text, "status": "PASS"}
+        elif display_bench == "loaded_latency":
+            results[display_bench] = {
+                "latency_ns": m.get("latency_ns"),
+                "bandwidth_mibs": m.get("average_bandwidth_mibs"),
+                "raw": raw_text,
+                "status": "PASS",
+            }
+        elif display_bench == "fairness":
+            results[display_bench] = {
+                "unrelaxed_ns": (m.get("unrelaxed") or {}).get("average_latency_ns"),
+                "relaxed_ns": (m.get("relaxed") or {}).get("average_latency_ns"),
+                "raw": raw_text,
+                "status": "PASS",
+            }
+        elif display_bench == "pingpong":
+            results[display_bench] = {
+                "mean_ns": m.get("mean_ns"),
+                "min_ns": m.get("minimum_ns"),
+                "max_ns": m.get("maximum_ns"),
+                "raw": raw_text,
+                "status": "PASS",
+            }
+
+    return {
+        "name": peer_name,
+        "file": str(report_path),
+        "specs": {k: v for k, v in specs.items() if v is not None},
+        "results": results,
+        "commands": commands,
+    }
+
+
 def parse_peer_json(path: Path) -> dict:
     """Extract system specs and Multichase metrics from a JSON benchmark report."""
     report_path = Path(path)
@@ -719,7 +842,16 @@ def parse_peer_json(path: Path) -> dict:
     stem_clean = re.sub(r"report$", "", report_path.stem, flags=re.IGNORECASE).strip("_- ")
     peer_name = stem_clean.replace("_", " ").title() or report_path.stem.title()
 
+    if isinstance(payload, list):
+        return _parse_merged_results_json(payload, report_path, peer_name)
     if isinstance(payload.get("results"), list):
+        res_list = payload.get("results") or []
+        is_raw_merged = "system_info" in payload or any(
+            isinstance(item, dict) and isinstance(item.get("metrics"), dict)
+            for item in res_list
+        )
+        if is_raw_merged:
+            return _parse_merged_results_json(payload, report_path, peer_name)
         return _parse_results_list_json(payload, report_path, peer_name)
     if isinstance(payload.get("benchmarks"), list):
         return _parse_benchmarks_list_json(payload, report_path, peer_name)
@@ -909,16 +1041,7 @@ def _pct_delta(yours, peer, lower_is_better=True):
 def _load_local_side():
     records = benchmark_engine.get_all_records()
     latest = _latest_by_key(records)
-
-    sys_file = BASE_DIR / "system_info.json"
-    if sys_file.is_file():
-        try:
-            local_sys = json.loads(sys_file.read_text(encoding="utf-8"))
-        except Exception:
-            local_sys = benchmark_engine.detect_system_info()
-    else:
-        local_sys = benchmark_engine.detect_system_info()
-
+    local_sys = benchmark_engine.get_system_info()
     scorecard = performance_scoring.build_scorecard(records)
     local_m = scorecard.get("measurements", {})
     return local_sys, local_m, latest, scorecard
@@ -969,7 +1092,7 @@ def _parser_for_file(path: Path):
         head = path.read_text(encoding="utf-8", errors="ignore")[:2048].lstrip()
     except OSError:
         return None
-    if head.startswith("{"):
+    if head.startswith(("{", "[")):
         return parse_peer_json
     if "=== " in head:
         return parse_disha_text
@@ -1146,6 +1269,10 @@ def format_laptop_comparison(comparison: dict) -> str:
          [f"{_peer_spec(p, ['Manufacturer'], '')} {_peer_spec(p, ['Model', 'Hostname'], '')}".strip() or "Not listed" for p in peers]),
         ("Processor", str(ys.get("cpu", "Unknown")),
          [_peer_spec(p, ["Processor"], "Not listed in report") for p in peers]),
+        ("OS Version", benchmark_engine.format_os_version(ys),
+         [_peer_spec(p, ["OS version", "Windows OS"], "Not listed") for p in peers]),
+        ("Kernel Version", str(ys.get("kernel") or benchmark_engine.format_kernel_version(ys)),
+         [_peer_spec(p, ["Kernel version", "Linux kernel"], "Not listed") for p in peers]),
         ("Compiler", str(ys.get("compiler") or "Not detected"),
          [_peer_spec(p, ["Compiler"], "Not listed") for p in peers]),
         ("Cores / Threads", y_ct,
@@ -1210,6 +1337,27 @@ def format_laptop_comparison(comparison: dict) -> str:
     return "\n".join(lines)
 
 
+def _mc_result_text(rec_key: str, rec: dict) -> str:
+    m = (rec or {}).get("metrics") or {}
+    if rec_key in {"multichase", "multiload_latency"}:
+        return f"{m['latency_ns']:.3f} ns" if m.get("latency_ns") is not None else "N/A"
+    if rec_key == "multiload":
+        return f"{m['average_bandwidth_mibs']:.2f} MiB/s" if m.get("average_bandwidth_mibs") is not None else "N/A"
+    if rec_key == "loaded_latency":
+        if m.get("latency_ns") is not None and m.get("average_bandwidth_mibs") is not None:
+            return f"{m['latency_ns']:.3f} ns latency | {m['average_bandwidth_mibs']:.2f} MiB/s load"
+        return "N/A"
+    if rec_key == "fairness":
+        u = (m.get("unrelaxed") or {}).get("average_latency_ns")
+        r = (m.get("relaxed") or {}).get("average_latency_ns")
+        return f"Unrelaxed {u:.3f} ns | Relaxed {r:.3f} ns" if u is not None and r is not None else "N/A"
+    if rec_key == "pingpong":
+        if m.get("mean_ns") is not None and m.get("minimum_ns") is not None and m.get("maximum_ns") is not None:
+            return f"Avg {m['mean_ns']:.3f} ns (min {m['minimum_ns']:.3f}, max {m['maximum_ns']:.3f})"
+        return "N/A"
+    return "N/A"
+
+
 def export_local_peer_report(system_info: dict | None = None, records: list | None = None, output_path: Path | None = None) -> Path:
     """Export latest standardized local measurements as a portable JSON file for peer comparison."""
     sys_info = system_info or benchmark_engine.detect_system_info()
@@ -1226,26 +1374,6 @@ def export_local_peer_report(system_info: dict | None = None, records: list | No
     cores = sys_info.get("physical_cores")
     threads = sys_info.get("host_threads") or sys_info.get("logical_cpus")
     cores_threads = f"{cores} / {threads}" if cores and threads else str(threads or "Unknown")
-
-    def _mc_result_text(rec_key: str, rec: dict) -> str:
-        m = (rec or {}).get("metrics") or {}
-        if rec_key in {"multichase", "multiload_latency"}:
-            return f"{m['latency_ns']:.3f} ns" if m.get("latency_ns") is not None else "N/A"
-        if rec_key == "multiload":
-            return f"{m['average_bandwidth_mibs']:.2f} MiB/s" if m.get("average_bandwidth_mibs") is not None else "N/A"
-        if rec_key == "loaded_latency":
-            if m.get("latency_ns") is not None and m.get("average_bandwidth_mibs") is not None:
-                return f"{m['latency_ns']:.3f} ns latency | {m['average_bandwidth_mibs']:.2f} MiB/s load"
-            return "N/A"
-        if rec_key == "fairness":
-            u = (m.get("unrelaxed") or {}).get("average_latency_ns")
-            r = (m.get("relaxed") or {}).get("average_latency_ns")
-            return f"Unrelaxed {u:.3f} ns | Relaxed {r:.3f} ns" if u is not None and r is not None else "N/A"
-        if rec_key == "pingpong":
-            if m.get("mean_ns") is not None and m.get("minimum_ns") is not None and m.get("maximum_ns") is not None:
-                return f"Avg {m['mean_ns']:.3f} ns (min {m['minimum_ns']:.3f}, max {m['maximum_ns']:.3f})"
-            return "N/A"
-        return "N/A"
 
     order = [
         ("memory_latency", "multichase"),
@@ -1293,6 +1421,10 @@ def export_local_peer_report(system_info: dict | None = None, records: list | No
             "pinned_cpus": sys_info.get("pinned_cpus"),
             "windows_ram": f"{sys_info['windows_ram_gb']:.2f} GB" if sys_info.get("windows_ram_gb") is not None else None,
             "wsl_ram": f"{sys_info['memory_gb']:.2f} GB" if sys_info.get("memory_gb") is not None else None,
+            "os_version": benchmark_engine.format_os_version(sys_info),
+            "windows_os": sys_info.get("windows_os"),
+            "windows_os_version": sys_info.get("windows_os_version"),
+            "kernel_version": benchmark_engine.format_kernel_version(sys_info),
             "os_kernel": f"{sys_info.get('kernel')} ({sys_info.get('architecture')})" if sys_info.get("kernel") else None,
         },
         "summary": {
