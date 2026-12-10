@@ -1,0 +1,149 @@
+{
+  "generated_at": "2026-12-09 09:41:34",
+  "system": {
+    "hostname": "LAPTOP-R4RM90J4",
+    "manufacturer": "LENOVO",
+    "model": "82VG",
+    "processor": "AMD Ryzen 3 7320U with Radeon Graphics",
+    "cores_threads": "4 / 8",
+    "caches": "L1d cache:                            128 KiB (4 instances) | L1i cache:                            128 KiB (4 instances) | L2 cache:                             2 MiB (4 instances) | L3 cache:                             4 MiB (1 instance)",
+    "windows_ram": "5.74 GB",
+    "wsl_ram": "2.78 GB",
+    "os_kernel": "Linux 5.15.167.4-microsoft-standard-WSL2 (x86_64)"
+  },
+  "summary": {
+    "successful_tests": 16,
+    "failed_tests": 0,
+    "total_tests": 16
+  },
+  "results": [
+    {
+      "benchmark": "memory_latency",
+      "binary": "multichase",
+      "command": "./multichase -m 16k -s 64 -n 3 -c simple",
+      "result": "1.003 ns",
+      "elapsed_sec": 2.33,
+      "status": "SUCCESS"
+    },
+    {
+      "benchmark": "memory_latency",
+      "binary": "multichase",
+      "command": "./multichase -m 256k -s 256 -n 3 -c simple",
+      "result": "3.081 ns",
+      "elapsed_sec": 2.11,
+      "status": "SUCCESS"
+    },
+    {
+      "benchmark": "memory_latency",
+      "binary": "multichase",
+      "command": "./multichase -m 4m -s 256 -n 3 -c simple",
+      "result": "13.302 ns",
+      "elapsed_sec": 2.1,
+      "status": "SUCCESS"
+    },
+    {
+      "benchmark": "memory_latency",
+      "binary": "multichase",
+      "command": "./multichase -m 128m -s 256 -n 3 -c simple",
+      "result": "122.300 ns",
+      "elapsed_sec": 2.29,
+      "status": "SUCCESS"
+    },
+    {
+      "benchmark": "memory_latency",
+      "binary": "multichase",
+      "command": "./multichase -m 128m -s 256 -n 3 -t 4 -c simple",
+      "result": "127.500 ns",
+      "elapsed_sec": 2.25,
+      "status": "SUCCESS"
+    },
+    {
+      "benchmark": "memory_latency",
+      "binary": "multichase",
+      "command": "./multichase -m 128m -s 256 -n 3 -t 8 -c simple",
+      "result": "137.000 ns",
+      "elapsed_sec": 2.22,
+      "status": "SUCCESS"
+    },
+    {
+      "benchmark": "memory_bandwidth",
+      "binary": "multiload",
+      "command": "./multiload -n 3 -t 2 -m 256m -l stream-triad",
+      "result": "13756.00 MiB/s",
+      "elapsed_sec": 12.68,
+      "status": "SUCCESS"
+    },
+    {
+      "benchmark": "loaded_latency",
+      "binary": "multiload",
+      "command": "./multiload -s 16 -n 3 -t 2 -m 256m -c chaseload -l stream-triad",
+      "result": "59.892 ns latency | 11193.00 MiB/s load",
+      "elapsed_sec": 13.73,
+      "status": "SUCCESS"
+    },
+    {
+      "benchmark": "loaded_latency",
+      "binary": "multiload",
+      "command": "./multiload -s 16 -n 3 -t 4 -m 256m -c chaseload -l stream-triad",
+      "result": "214.013 ns latency | 13453.00 MiB/s load",
+      "elapsed_sec": 14.22,
+      "status": "SUCCESS"
+    },
+    {
+      "benchmark": "loaded_latency",
+      "binary": "multiload",
+      "command": "./multiload -s 16 -n 3 -t 8 -m 256m -c chaseload -l stream-triad",
+      "result": "369.539 ns latency | 4118.00 MiB/s load",
+      "elapsed_sec": 68.47,
+      "status": "SUCCESS"
+    },
+    {
+      "benchmark": "pingpong",
+      "binary": "pingpong",
+      "command": "./pingpong -u -c 4",
+      "result": "Avg 190.945 ns (min 181.500, max 219.900)",
+      "elapsed_sec": 27.84,
+      "status": "SUCCESS"
+    },
+    {
+      "benchmark": "pingpong",
+      "binary": "pingpong",
+      "command": "./pingpong -u -c 8",
+      "result": "Avg 184.518 ns (min 176.100, max 201.700)",
+      "elapsed_sec": 35.16,
+      "status": "SUCCESS"
+    },
+    {
+      "benchmark": "pingpong",
+      "binary": "pingpong",
+      "command": "./pingpong -l -c 4",
+      "result": "Avg 180.895 ns (min 173.700, max 215.700)",
+      "elapsed_sec": 27.63,
+      "status": "SUCCESS"
+    },
+    {
+      "benchmark": "pingpong",
+      "binary": "pingpong",
+      "command": "./pingpong -l -c 8",
+      "result": "Avg 188.582 ns (min 176.200, max 227.400)",
+      "elapsed_sec": 35.31,
+      "status": "SUCCESS"
+    },
+    {
+      "benchmark": "fairness",
+      "binary": "fairness",
+      "command": "./fairness -n 4 -t 0.5 -s 1",
+      "result": "Unrelaxed 71.525 ns | Relaxed 84.275 ns",
+      "elapsed_sec": 5.17,
+      "status": "SUCCESS"
+    },
+    {
+      "benchmark": "fairness",
+      "binary": "fairness",
+      "command": "./fairness -n 6 -t 0.5 -s 1",
+      "result": "Unrelaxed 76.750 ns | Relaxed 82.333 ns",
+      "elapsed_sec": 7.07,
+      "status": "SUCCESS"
+    }
+  ]
+}

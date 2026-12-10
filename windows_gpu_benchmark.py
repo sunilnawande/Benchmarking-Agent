@@ -1,0 +1,86 @@
+"""Run a no-admin native Windows Direct3D 11 GPU compute benchmark from WSL.
+
+Executes a Direct3D 11 hardware compute shader (cs_5_0) and staging buffer
+readback with ordinary Windows user permissions, then appends the record to
+results.json without replacing history.
+"""
+from __future__ import annotations
+
+import json
+import shutil
+import subprocess
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Any
+
+PROJECT_DIR = Path(__file__).resolve().parent
+POWERSHELL_SCRIPT = PROJECT_DIR / "windows_gpu_benchmark.ps1"
+RESULTS_FILE = PROJECT_DIR / "results.json"
+
+
+def _windows_path(path: Path) -> str:
+    converter = shutil.which("wslpath")
+    if not converter:
+        raise RuntimeError("wslpath was not found. Run this module from WSL Ubuntu.")
+    completed = subprocess.run([converter, "-w", str(path)], capture_output=True, text=True, timeout=10, check=True)
+    return completed.stdout.strip()
+
+
+def _append_result(record: dict[str, Any]) -> None:
+    if RESULTS_FILE.exists():
+        try:
+            records = json.loads(RESULTS_FILE.read_text(encoding="utf-8"))
+        except (json.JSONDecodeError, OSError) as exc:
+            raise RuntimeError(f"Cannot safely read {RESULTS_FILE}: {exc}") from exc
+        if not isinstance(records, list):
+            raise RuntimeError("results.json must contain a JSON list; refusing to overwrite it.")
+    else:
+        records = []
+    records.append(record)
+    temp_file = RESULTS_FILE.with_suffix(".json.tmp")
+    temp_file.write_text(json.dumps(records, indent=2), encoding="utf-8")
+    temp_file.replace(RESULTS_FILE)
+
+
+def run_windows_gpu_benchmark(timeout_seconds: int = 30) -> dict[str, Any]:
+    """Run no-admin Direct3D 11 GPU compute & readback benchmark via Windows PowerShell."""
+    if not POWERSHELL_SCRIPT.is_file():
+        raise FileNotFoundError(f"Missing PowerShell script: {POWERSHELL_SCRIPT}")
+    command = [
+        "powershell.exe", "-NoLogo", "-NoProfile", "-NonInteractive",
+        "-ExecutionPolicy", "Bypass", "-File", _windows_path(POWERSHELL_SCRIPT),
+    ]
+    completed = subprocess.run(command, capture_output=True, text=True,
+                               timeout=max(10, min(int(timeout_seconds), 30)), check=False)
+    if completed.returncode != 0:
+        raise RuntimeError(f"Windows GPU benchmark failed: {(completed.stderr or completed.stdout)[-2000:]}")
+    try:
+        result = json.loads(completed.stdout.strip())
+    except json.JSONDecodeError as exc:
+        raise RuntimeError(f"PowerShell returned invalid JSON: {completed.stdout[-2000:]}") from exc
+    result.setdefault("timestamp", datetime.now(timezone.utc).isoformat())
+    result["source"] = "Windows PowerShell invoked from WSL; no administrator elevation requested"
+    _append_result(result)
+    return result
+
+
+def main() -> None:
+    print("Running no-admin native Windows Direct3D 11 GPU benchmark...")
+    result = run_windows_gpu_benchmark()
+    gpu = result.get("gpu") or {}
+    m = result.get("metrics") or {}
+    print("\nWINDOWS GPU BENCHMARK")
+    print(f"Status: {result.get('status')}")
+    print(f"GPU: {m.get('adapter_name') or gpu.get('Name', 'Not detected')}")
+    print(f"Driver: {gpu.get('DriverVersion', 'Unknown')}")
+    if m:
+        print(f"Feature Level: {m.get('feature_level')} | Dedicated VRAM: {m.get('dedicated_vram_mib')} MiB | Shared RAM: {m.get('shared_system_memory_mib')} MiB")
+        print(f"Compute (FP32): {m.get('compute_gflops')} GFLOP/s ({m.get('compute_duration_ms')} ms)")
+        print(f"Buffer readback: {m.get('buffer_readback_mibs')} MiB/s")
+    if result.get("error"):
+        print(f"Error: {result.get('error')}")
+    print(f"Result saved to: {RESULTS_FILE}")
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,239 @@
+{
+    "timestamp": "2026-12-09T10:20:53.173985+00:00",
+    "system": {
+        "os": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.43",
+        "processor": "Intel(R) Core(TM) i3-10110U CPU @ 2.10GHz",
+        "architecture": "x86_64",
+        "cpu_cores": 4,
+        "memory_visible_to_wsl_gib": 7.66,
+        "python_version": "3.14.4"
+    },
+    "runs_per_test": 5,
+    "benchmarks": [
+        {
+            "name": "Memory latency",
+            "command": "./multichase -a -m 4m -s 64",
+            "total_runs": 5,
+            "successful_runs": 5,
+            "failed_runs": 0,
+            "status": "success",
+            "runs": [
+                {
+                    "status": "success",
+                    "return_code": 0,
+                    "stdout": "13.132",
+                    "stderr": "",
+                    "run_number": 1
+                },
+                {
+                    "status": "success",
+                    "return_code": 0,
+                    "stdout": "12.791",
+                    "stderr": "",
+                    "run_number": 2
+                },
+                {
+                    "status": "success",
+                    "return_code": 0,
+                    "stdout": "10.967",
+                    "stderr": "",
+                    "run_number": 3
+                },
+                {
+                    "status": "success",
+                    "return_code": 0,
+                    "stdout": "9.346",
+                    "stderr": "",
+                    "run_number": 4
+                },
+                {
+                    "status": "success",
+                    "return_code": 0,
+                    "stdout": "17.911",
+                    "stderr": "",
+                    "run_number": 5
+                }
+            ]
+        },
+        {
+            "name": "Memory bandwidth",
+            "command": "./multiload -a -n 1 -t 2 -m 16M -l memcpy-libc",
+            "total_runs": 5,
+            "successful_runs": 5,
+            "failed_runs": 0,
+            "status": "success",
+            "runs": [
+                {
+                    "status": "success",
+                    "return_code": 0,
+                    "stdout": "Samples\t, Byte/thd\t, ChaseThds\t, ChaseNS\t, ChaseMibs\t, ChDeviate\t, LoadThds\t, LdMaxMibs\t, LdAvgMibs\t, LdDeviate\t, ChaseArg\t, MemLdArg\n1     \t, 16777216   \t, 0       \t, 0.000   \t, 0       \t, 0.000   \t, 2       \t, 16917   \t, 16917   \t, 0.000   \t, --------\t, memcpy-libc",
+                    "stderr": "",
+                    "run_number": 1
+                },
+                {
+                    "status": "success",
+                    "return_code": 0,
+                    "stdout": "Samples\t, Byte/thd\t, ChaseThds\t, ChaseNS\t, ChaseMibs\t, ChDeviate\t, LoadThds\t, LdMaxMibs\t, LdAvgMibs\t, LdDeviate\t, ChaseArg\t, MemLdArg\n1     \t, 16777216   \t, 0       \t, 0.000   \t, 0       \t, 0.000   \t, 2       \t, 17179   \t, 17179   \t, 0.000   \t, --------\t, memcpy-libc",
+                    "stderr": "",
+                    "run_number": 2
+                },
+                {
+                    "status": "success",
+                    "return_code": 0,
+                    "stdout": "Samples\t, Byte/thd\t, ChaseThds\t, ChaseNS\t, ChaseMibs\t, ChDeviate\t, LoadThds\t, LdMaxMibs\t, LdAvgMibs\t, LdDeviate\t, ChaseArg\t, MemLdArg\n1     \t, 16777216   \t, 0       \t, 0.000   \t, 0       \t, 0.000   \t, 2       \t, 17174   \t, 17174   \t, 0.000   \t, --------\t, memcpy-libc",
+                    "stderr": "",
+                    "run_number": 3
+                },
+                {
+                    "status": "success",
+                    "return_code": 0,
+                    "stdout": "Samples\t, Byte/thd\t, ChaseThds\t, ChaseNS\t, ChaseMibs\t, ChDeviate\t, LoadThds\t, LdMaxMibs\t, LdAvgMibs\t, LdDeviate\t, ChaseArg\t, MemLdArg\n1     \t, 16777216   \t, 0       \t, 0.000   \t, 0       \t, 0.000   \t, 2       \t, 16254   \t, 16254   \t, 0.000   \t, --------\t, memcpy-libc",
+                    "stderr": "",
+                    "run_number": 4
+                },
+                {
+                    "status": "success",
+                    "return_code": 0,
+                    "stdout": "Samples\t, Byte/thd\t, ChaseThds\t, ChaseNS\t, ChaseMibs\t, ChDeviate\t, LoadThds\t, LdMaxMibs\t, LdAvgMibs\t, LdDeviate\t, ChaseArg\t, MemLdArg\n1     \t, 16777216   \t, 0       \t, 0.000   \t, 0       \t, 0.000   \t, 2       \t, 17278   \t, 17278   \t, 0.000   \t, --------\t, memcpy-libc",
+                    "stderr": "",
+                    "run_number": 5
+                }
+            ]
+        },
+        {
+            "name": "Loaded memory latency",
+            "command": "./multiload -a -n 1 -t 2 -m 16M -c chaseload -l memcpy-libc",
+            "total_runs": 5,
+            "successful_runs": 5,
+            "failed_runs": 0,
+            "status": "success",
+            "runs": [
+                {
+                    "status": "success",
+                    "return_code": 0,
+                    "stdout": "Samples\t, Byte/thd\t, ChaseThds\t, ChaseNS\t, ChaseMibs\t, ChDeviate\t, LoadThds\t, LdMaxMibs\t, LdAvgMibs\t, LdDeviate\t, ChaseArg\t, MemLdArg\n1     \t, 16777216   \t, 1       \t, 195.399 \t, 39      \t, 0.000   \t, 1       \t, 15837   \t, 15837   \t, 0.000   \t, chaseload\t, memcpy-libc",
+                    "stderr": "",
+                    "run_number": 1
+                },
+                {
+                    "status": "success",
+                    "return_code": 0,
+                    "stdout": "Samples\t, Byte/thd\t, ChaseThds\t, ChaseNS\t, ChaseMibs\t, ChDeviate\t, LoadThds\t, LdMaxMibs\t, LdAvgMibs\t, LdDeviate\t, ChaseArg\t, MemLdArg\n1     \t, 16777216   \t, 1       \t, 193.567 \t, 39      \t, 0.000   \t, 1       \t, 15894   \t, 15894   \t, 0.000   \t, chaseload\t, memcpy-libc",
+                    "stderr": "",
+                    "run_number": 2
+                },
+                {
+                    "status": "success",
+                    "return_code": 0,
+                    "stdout": "Samples\t, Byte/thd\t, ChaseThds\t, ChaseNS\t, ChaseMibs\t, ChDeviate\t, LoadThds\t, LdMaxMibs\t, LdAvgMibs\t, LdDeviate\t, ChaseArg\t, MemLdArg\n1     \t, 16777216   \t, 1       \t, 193.612 \t, 39      \t, 0.000   \t, 1       \t, 15859   \t, 15859   \t, 0.000   \t, chaseload\t, memcpy-libc",
+                    "stderr": "",
+                    "run_number": 3
+                },
+                {
+                    "status": "success",
+                    "return_code": 0,
+                    "stdout": "Samples\t, Byte/thd\t, ChaseThds\t, ChaseNS\t, ChaseMibs\t, ChDeviate\t, LoadThds\t, LdMaxMibs\t, LdAvgMibs\t, LdDeviate\t, ChaseArg\t, MemLdArg\n1     \t, 16777216   \t, 1       \t, 189.584 \t, 40      \t, 0.000   \t, 1       \t, 15752   \t, 15752   \t, 0.000   \t, chaseload\t, memcpy-libc",
+                    "stderr": "",
+                    "run_number": 4
+                },
+                {
+                    "status": "success",
+                    "return_code": 0,
+                    "stdout": "Samples\t, Byte/thd\t, ChaseThds\t, ChaseNS\t, ChaseMibs\t, ChDeviate\t, LoadThds\t, LdMaxMibs\t, LdAvgMibs\t, LdDeviate\t, ChaseArg\t, MemLdArg\n1     \t, 16777216   \t, 1       \t, 196.665 \t, 39      \t, 0.000   \t, 1       \t, 15966   \t, 15966   \t, 0.000   \t, chaseload\t, memcpy-libc",
+                    "stderr": "",
+                    "run_number": 5
+                }
+            ]
+        },
+        {
+            "name": "CPU core communication",
+            "command": "./pingpong -u",
+            "total_runs": 5,
+            "successful_runs": 5,
+            "failed_runs": 0,
+            "status": "success",
+            "runs": [
+                {
+                    "status": "success",
+                    "return_code": 0,
+                    "stdout": "avg latency to communicate a modified line from one core to another\ntimes are in ns\n\n          1       2       3\n 0:    38.4    41.3    43.9\n 1:            49.6    41.7\n 2:                    54.1",
+                    "stderr": "",
+                    "run_number": 1
+                },
+                {
+                    "status": "success",
+                    "return_code": 0,
+                    "stdout": "avg latency to communicate a modified line from one core to another\ntimes are in ns\n\n          1       2       3\n 0:    40.2    36.5    52.3\n 1:            41.1    45.1\n 2:                    45.8",
+                    "stderr": "",
+                    "run_number": 2
+                },
+                {
+                    "status": "success",
+                    "return_code": 0,
+                    "stdout": "avg latency to communicate a modified line from one core to another\ntimes are in ns\n\n          1       2       3\n 0:    39.0    38.8    39.0\n 1:            48.9    41.3\n 2:                    49.2",
+                    "stderr": "",
+                    "run_number": 3
+                },
+                {
+                    "status": "success",
+                    "return_code": 0,
+                    "stdout": "avg latency to communicate a modified line from one core to another\ntimes are in ns\n\n          1       2       3\n 0:    37.2    43.4    42.7\n 1:            37.2    53.0\n 2:                    40.9",
+                    "stderr": "",
+                    "run_number": 4
+                },
+                {
+                    "status": "success",
+                    "return_code": 0,
+                    "stdout": "avg latency to communicate a modified line from one core to another\ntimes are in ns\n\n          1       2       3\n 0:    39.0    36.2    41.6\n 1:            37.2    44.8\n 2:                    52.8",
+                    "stderr": "",
+                    "run_number": 5
+                }
+            ]
+        },
+        {
+            "name": "CPU thread fairness",
+            "command": "./fairness",
+            "total_runs": 5,
+            "successful_runs": 5,
+            "failed_runs": 0,
+            "status": "success",
+            "runs": [
+                {
+                    "status": "success",
+                    "return_code": 0,
+                    "stdout": "results are avg latency per locked increment in ns, one column per thread\ncpu:     0       1       2       3  \nunrelaxed:\n      72.9    76.9    80.2    81.7 : avg   77.9  sdev    3.9  min   72.9  max   81.7\n      66.4   105.2    77.5    66.5 : avg   78.9  sdev   18.3  min   66.4  max  105.2\n      87.3    77.2    71.1    78.3 : avg   78.5  sdev    6.7  min   71.1  max   87.3\n      69.8    71.1    93.3    84.6 : avg   79.7  sdev   11.3  min   69.8  max   93.3\n      75.7    75.7    80.4    76.9 : avg   77.2  sdev    2.2  min   75.7  max   80.4\n      74.5    80.9    65.5    92.5 : avg   78.4  sdev   11.4  min   65.5  max   92.5\nrelaxed:\n      89.2    54.5    68.9    64.5 : avg   69.3  sdev   14.6  min   54.5  max   89.2\n      58.4    58.6    84.5    77.1 : avg   69.7  sdev   13.2  min   58.4  max   84.5\n      74.3    60.7    63.3    70.8 : avg   67.3  sdev    6.3  min   60.7  max   74.3\n      72.6    68.2    66.9    80.2 : avg   72.0  sdev    6.0  min   66.9  max   80.2\n      72.5    68.1    66.7    74.8 : avg   70.5  sdev    3.8  min   66.7  max   74.8\n      67.2    65.1    71.1    69.6 : avg   68.2  sdev    2.6  min   65.1  max   71.1",
+                    "stderr": "",
+                    "run_number": 1
+                },
+                {
+                    "status": "success",
+                    "return_code": 0,
+                    "stdout": "results are avg latency per locked increment in ns, one column per thread\ncpu:     0       1       2       3  \nunrelaxed:\n      78.5    77.1    77.6    78.5 : avg   77.9  sdev    0.7  min   77.1  max   78.5\n      78.7    77.3    77.6    77.9 : avg   77.9  sdev    0.6  min   77.3  max   78.7\n      85.2    83.4    85.4    85.7 : avg   84.9  sdev    1.0  min   83.4  max   85.7\n      93.8    92.9    91.8    92.3 : avg   92.7  sdev    0.9  min   91.8  max   93.8\n      93.0    88.9    88.4    91.1 : avg   90.4  sdev    2.1  min   88.4  max   93.0\n      93.2    93.2    93.9    95.5 : avg   94.0  sdev    1.1  min   93.2  max   95.5\nrelaxed:\n      83.3    83.2    83.5    84.8 : avg   83.7  sdev    0.7  min   83.2  max   84.8\n      82.2    77.4    72.5    75.9 : avg   77.0  sdev    4.1  min   72.5  max   82.2\n      86.9    83.6    84.7    73.9 : avg   82.3  sdev    5.7  min   73.9  max   86.9\n      82.6    81.9    82.2    81.8 : avg   82.1  sdev    0.4  min   81.8  max   82.6\n      82.2    83.1    82.4    82.1 : avg   82.4  sdev    0.5  min   82.1  max   83.1\n      82.7    82.4    82.5    80.5 : avg   82.0  sdev    1.0  min   80.5  max   82.7",
+                    "stderr": "",
+                    "run_number": 2
+                },
+                {
+                    "status": "success",
+                    "return_code": 0,
+                    "stdout": "results are avg latency per locked increment in ns, one column per thread\ncpu:     0       1       2       3  \nunrelaxed:\n      78.8    78.3    79.7    80.5 : avg   79.3  sdev    1.0  min   78.3  max   80.5\n      79.8    80.5    81.4    80.7 : avg   80.6  sdev    0.7  min   79.8  max   81.4\n      88.8    87.0    82.0    82.6 : avg   85.1  sdev    3.3  min   82.0  max   88.8\n      96.4    95.9    96.9    93.9 : avg   95.8  sdev    1.3  min   93.9  max   96.9\n      95.8    94.0    97.4    93.8 : avg   95.2  sdev    1.7  min   93.8  max   97.4\n      96.6    95.7    97.8    95.8 : avg   96.5  sdev    1.0  min   95.7  max   97.8\nrelaxed:\n      74.0    73.1    75.6    74.2 : avg   74.2  sdev    1.0  min   73.1  max   75.6\n      77.7    77.7    77.7    75.4 : avg   77.1  sdev    1.2  min   75.4  max   77.7\n      76.8    74.1    76.7    71.6 : avg   74.8  sdev    2.5  min   71.6  max   76.8\n      76.0    77.6    78.0    76.8 : avg   77.1  sdev    0.9  min   76.0  max   78.0\n      74.9    73.8    76.7    76.8 : avg   75.5  sdev    1.5  min   73.8  max   76.8\n      74.2    93.8    72.1    77.0 : avg   79.3  sdev    9.9  min   72.1  max   93.8",
+                    "stderr": "",
+                    "run_number": 3
+                },
+                {
+                    "status": "success",
+                    "return_code": 0,
+                    "stdout": "results are avg latency per locked increment in ns, one column per thread\ncpu:     0       1       2       3  \nunrelaxed:\n      76.1    67.5    62.1    64.7 : avg   67.6  sdev    6.1  min   62.1  max   76.1\n      83.4    83.2    80.6    80.7 : avg   82.0  sdev    1.5  min   80.6  max   83.4\n      89.4    89.7    89.1    91.5 : avg   89.9  sdev    1.1  min   89.1  max   91.5\n      92.1    92.7    93.2    93.3 : avg   92.8  sdev    0.5  min   92.1  max   93.3\n      77.9    79.9    79.5    86.1 : avg   80.9  sdev    3.6  min   77.9  max   86.1\n      97.1    94.9    96.2    93.3 : avg   95.4  sdev    1.7  min   93.3  max   97.1\nrelaxed:\n      83.8    83.2    83.4    82.7 : avg   83.3  sdev    0.5  min   82.7  max   83.8\n      82.2    84.7    84.0    83.8 : avg   83.7  sdev    1.0  min   82.2  max   84.7\n      85.0    82.8    83.5    81.1 : avg   83.1  sdev    1.6  min   81.1  max   85.0\n      81.7    78.8    82.2    81.3 : avg   81.0  sdev    1.5  min   78.8  max   82.2\n      84.3    83.9    82.8    84.2 : avg   83.8  sdev    0.7  min   82.8  max   84.3\n      84.5    86.0    83.6    84.9 : avg   84.8  sdev    1.0  min   83.6  max   86.0",
+                    "stderr": "",
+                    "run_number": 4
+                },
+                {
+                    "status": "success",
+                    "return_code": 0,
+                    "stdout": "results are avg latency per locked increment in ns, one column per thread\ncpu:     0       1       2       3  \nunrelaxed:\n      78.0    78.6    76.3    78.0 : avg   77.7  sdev    1.0  min   76.3  max   78.6\n      85.1    83.0    83.9    86.0 : avg   84.5  sdev    1.3  min   83.0  max   86.0\n      87.9    87.8    89.0    88.7 : avg   88.3  sdev    0.6  min   87.8  max   89.0\n      94.8    92.7    92.8    86.5 : avg   91.7  sdev    3.6  min   86.5  max   94.8\n      85.5    88.9    83.6    82.1 : avg   85.0  sdev    3.0  min   82.1  max   88.9\n      96.8    95.4    93.1    93.8 : avg   94.8  sdev    1.6  min   93.1  max   96.8\nrelaxed:\n      82.5    79.1    83.6    84.6 : avg   82.5  sdev    2.4  min   79.1  max   84.6\n      83.0    85.6    83.6    86.6 : avg   84.7  sdev    1.7  min   83.0  max   86.6\n      86.0    84.7    85.6    85.7 : avg   85.5  sdev    0.5  min   84.7  max   86.0\n      80.5    84.7    84.0    85.5 : avg   83.7  sdev    2.2  min   80.5  max   85.5\n      84.1    82.6    81.8    82.1 : avg   82.6  sdev    1.0  min   81.8  max   84.1\n      77.0    96.2    75.3    75.1 : avg   80.9  sdev   10.3  min   75.1  max   96.2",
+                    "stderr": "",
+                    "run_number": 5
+                }
+            ]
+        }
+    ]
+}

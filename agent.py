@@ -1,0 +1,1134 @@
+
+import csv
+import html
+import json
+import os
+import platform
+import re
+import shutil
+import statistics
+import subprocess
+import time
+import uuid
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
+# ==================================================
+# CONFIGURATION
+# ==================================================
+
+BASE_DIR = Path(__file__).resolve().parent
+DEFAULT_BENCHMARK_CORES = 4
+STANDARD_BENCHMARK_CORES = DEFAULT_BENCHMARK_CORES
+
+
+def _resolve_bench_dir():
+    """Locate compiled Google Multichase binaries across different user machines."""
+    candidates = []
+    env_dir = os.environ.get("MULTICHASE_DIR", "").strip()
+    if env_dir:
+        candidates.append(Path(env_dir).expanduser())
+    candidates.extend([
+        BASE_DIR / "multichase",
+        Path.home() / "multichase",
+        Path.home() / "sunil" / "multichase",
+    ])
+    for candidate in candidates:
+        if (candidate / "multichase").is_file():
+            return candidate
+    return candidates[0]
+
+
+BENCH_DIR = _resolve_bench_dir()
+
+RESULTS_FILE = BASE_DIR / "results.json"
+SYSTEM_FILE = BASE_DIR / "system_info.json"
+REPORT_FILE = BASE_DIR / "benchmark_report.html"
+IST = timezone(timedelta(hours=5, minutes=30), "IST")
+
+
+def resolve_benchmark_cores(requested_cores=None, logical_cpus=None):
+    """Resolve user-requested core count (int, 'all', or None -> 4 default) within WSL limits."""
+    available = (
+        int(logical_cpus)
+        if isinstance(logical_cpus, int) and not isinstance(logical_cpus, bool) and logical_cpus > 0
+        else (os.cpu_count() or 1)
+    )
+    if requested_cores is None:
+        return max(1, min(available, DEFAULT_BENCHMARK_CORES)), None
+    if isinstance(requested_cores, str):
+        norm = requested_cores.strip().lower()
+        if norm in {"all", "max", "full"}:
+            return available, None
+        requested_cores = int(norm)
+    if isinstance(requested_cores, bool) or not isinstance(requested_cores, int):
+        raise ValueError("Core count must be an integer or 'all'.")
+    if requested_cores < 1:
+        raise ValueError("Core count must be at least 1.")
+    if requested_cores > available:
+        return (
+            available,
+            f"Requested {requested_cores} cores exceeds {available} available WSL logical CPUs; using {available} cores.",
+        )
+    return requested_cores, None
+
+
+def benchmark_core_limit(logical_cpus=None, requested_cores=None):
+    """Return the benchmark CPU core count (defaults to min(logical_cpus, 4) when unspecified)."""
+    limit, _ = resolve_benchmark_cores(requested_cores=requested_cores, logical_cpus=logical_cpus)
+    return limit
+
+
+def pinned_cpu_mask(core_limit=None):
+    """Return Linux CPU affinity mask string for benchmark runs (e.g. '0-3' or '0-5')."""
+    limit = core_limit or benchmark_core_limit()
+    return "0" if limit <= 1 else f"0-{limit - 1}"
+
+
+def pin_command_to_standard_cores(command, cores=None):
+    """Wrap command with `taskset -c 0-(N-1)` when available for consistent core counts."""
+    limit, _ = resolve_benchmark_cores(requested_cores=cores)
+    taskset_bin = shutil.which("taskset")
+    if taskset_bin:
+        mask = pinned_cpu_mask(limit)
+        return [taskset_bin, "-c", mask] + list(command), mask, limit
+    return list(command), None, limit
+
+
+def _detect_compiler():
+    """Detect installed C compiler version for reproducible benchmark reporting."""
+    for name in ("gcc", "cc", "clang"):
+        compiler_bin = shutil.which(name)
+        if not compiler_bin:
+            continue
+        try:
+            proc = subprocess.run(
+                [compiler_bin, "--version"],
+                capture_output=True,
+                text=True,
+                timeout=5,
+                check=False,
+            )
+            first_line = (proc.stdout or proc.stderr or "").strip().splitlines()
+            if first_line:
+                return first_line[0].strip()
+        except Exception:
+            continue
+    return "Not detected"
+
+
+def _format_ist_timestamp(value):
+    """Format an ISO timestamp (treating naive values as UTC) in IST."""
+    text = str(value or "").strip()
+    if not text:
+        return ""
+    try:
+        dt = datetime.fromisoformat(text.replace("Z", "+00:00"))
+        if dt.tzinfo is None:
+            dt = dt.replace(tzinfo=timezone.utc)
+        return dt.astimezone(IST).strftime("%d %b %Y, %H:%M:%S %Z")
+    except ValueError:
+        return text
+
+PROGRAMS = {
+    "1": ("Memory latency", "multichase"),
+    "2": ("Memory bandwidth", "multiload"),
+    "3": ("Core-to-core communication", "pingpong"),
+    "4": ("Thread fairness", "fairness"),
+    "5_ml": ("Multiload latency", "multiload_latency"),
+    "6_ld": ("Loaded latency", "loaded_latency"),
+}
+
+
+# ==================================================
+# SYSTEM INFORMATION
+# ==================================================
+
+def _detect_windows_host_info():
+    """Collect Manufacturer, Model, physical cores/threads, and host RAM when running under WSL."""
+    powershell_bin = shutil.which("powershell.exe")
+    if not powershell_bin:
+        return {}
+    script = (
+        "$cs=Get-CimInstance Win32_ComputerSystem; "
+        "$cpu=Get-CimInstance Win32_Processor | Select-Object -First 1; "
+        "[pscustomobject]@{"
+        "manufacturer=$cs.Manufacturer;"
+        "model=$cs.Model;"
+        "windows_ram_bytes=$cs.TotalPhysicalMemory;"
+        "processor=$cpu.Name;"
+        "physical_cores=$cpu.NumberOfCores;"
+        "host_threads=$cpu.NumberOfLogicalProcessors"
+        "} | ConvertTo-Json -Compress"
+    )
+    try:
+        win_cwd = "/mnt/c" if Path("/mnt/c").is_dir() else None
+        proc = subprocess.run(
+            [powershell_bin, "-NoLogo", "-NoProfile", "-NonInteractive", "-Command", script],
+            cwd=win_cwd,
+            stdin=subprocess.DEVNULL,
+            capture_output=True,
+            text=True,
+            timeout=8,
+            check=False,
+        )
+        if proc.returncode != 0 or not proc.stdout.strip():
+            return {}
+        payload = json.loads(proc.stdout.strip())
+        if not isinstance(payload, dict):
+            return {}
+        win_bytes = payload.get("windows_ram_bytes")
+        win_gb = round(float(win_bytes) / (1024 ** 3), 2) if win_bytes else None
+        return {
+            "manufacturer": (payload.get("manufacturer") or "").strip() or None,
+            "model": (payload.get("model") or "").strip() or None,
+            "windows_processor": (payload.get("processor") or "").strip() or None,
+            "physical_cores": payload.get("physical_cores"),
+            "host_threads": payload.get("host_threads"),
+            "windows_ram_gb": win_gb,
+        }
+    except Exception:
+        return {}
+
+
+def detect_system_info():
+
+    cpu = "Unknown CPU"
+    memory_gb = None
+
+    try:
+        with open("/proc/cpuinfo") as file:
+            for line in file:
+                if "model name" in line:
+                    cpu = line.split(":", 1)[1].strip()
+                    break
+    except OSError:
+        pass
+
+    try:
+        with open("/proc/meminfo") as file:
+            for line in file:
+                if line.startswith("MemTotal:"):
+                    memory_gb = round(
+                        int(line.split()[1]) / 1024 / 1024, 2
+                    )
+                    break
+    except (OSError, ValueError):
+        pass
+
+    is_wsl = "microsoft" in platform.release().lower()
+    host_info = _detect_windows_host_info() if is_wsl else {}
+    logical = os.cpu_count()
+    bench_cores = benchmark_core_limit(logical)
+    cpu_mask = pinned_cpu_mask(bench_cores) if shutil.which("taskset") else None
+
+    info = {
+        "hostname": platform.node() or None,
+        "manufacturer": host_info.get("manufacturer"),
+        "model": host_info.get("model"),
+        "cpu": host_info.get("windows_processor") or cpu,
+        "compiler": _detect_compiler(),
+        "architecture": platform.machine(),
+        "physical_cores": host_info.get("physical_cores"),
+        "host_threads": host_info.get("host_threads"),
+        "logical_cpus": logical,
+        "benchmark_cores": bench_cores,
+        "pinned_cpus": cpu_mask,
+        "windows_ram_gb": host_info.get("windows_ram_gb"),
+        "memory_gb": memory_gb,
+        "operating_system": platform.platform(),
+        "kernel": platform.release(),
+        "python_version": platform.python_version(),
+        "wsl": is_wsl,
+        "detected_at": datetime.now(IST).isoformat(timespec="seconds"),
+    }
+
+    SYSTEM_FILE.write_text(json.dumps(info, indent=4))
+    return info
+
+
+# ==================================================
+# RESULT STORAGE
+# ==================================================
+
+def _backup_corrupt_results():
+    """Preserve unreadable results.json before resetting so history is never silently lost."""
+    if not RESULTS_FILE.exists():
+        return None
+    stamp = datetime.now(IST).strftime("%Y%m%d-%H%M%S")
+    backup_path = RESULTS_FILE.with_name(f"results.corrupt.{stamp}.json")
+    try:
+        backup_path.write_bytes(RESULTS_FILE.read_bytes())
+        return backup_path
+    except OSError:
+        return None
+
+
+def load_data():
+
+    if not RESULTS_FILE.exists():
+        return []
+
+    try:
+        data = json.loads(RESULTS_FILE.read_text(encoding="utf-8"))
+    except (json.JSONDecodeError, OSError):
+        print("Warning: Existing results.json could not be read (malformed JSON).")
+        return []
+
+    if isinstance(data, list):
+        return data
+
+    if isinstance(data, dict):
+        for key in ("results", "runs", "agent_runs"):
+            if isinstance(data.get(key), list):
+                return data[key]
+
+    return []
+
+
+def save_record(record):
+
+    if RESULTS_FILE.exists():
+        try:
+            data = json.loads(RESULTS_FILE.read_text(encoding="utf-8"))
+        except (json.JSONDecodeError, OSError):
+            backup_path = _backup_corrupt_results()
+            if backup_path:
+                print(f"Warning: Malformed results.json preserved at {backup_path}")
+            data = []
+    else:
+        data = []
+
+    if isinstance(data, list):
+        data.append(record)
+
+    elif isinstance(data, dict):
+
+        key = None
+
+        for candidate in ("results", "runs", "agent_runs"):
+            if isinstance(data.get(candidate), list):
+                key = candidate
+                break
+
+        if key is None:
+            key = "agent_runs"
+            data[key] = []
+
+        data[key].append(record)
+
+    else:
+        data = [record]
+
+    temp_file = RESULTS_FILE.with_suffix(".json.tmp")
+    temp_file.write_text(json.dumps(data, indent=4), encoding="utf-8")
+    temp_file.replace(RESULTS_FILE)
+
+
+def get_all_records():
+    return load_data()
+
+
+# ==================================================
+# METRIC PARSING
+# ==================================================
+
+def parse_metrics(benchmark, output):
+
+    metrics = {}
+
+    # MEMORY LATENCY
+    if benchmark == "multichase":
+
+        values = re.findall(
+            r"^\s*([0-9]+(?:\.[0-9]+)?)\s*$",
+            output,
+            re.MULTILINE,
+        )
+
+        if values:
+            metrics["latency_ns"] = float(values[-1])
+
+    # MEMORY BANDWIDTH / MULTILOAD LATENCY / LOADED LATENCY
+    elif benchmark in {"multiload", "multiload_latency", "loaded_latency"}:
+
+        lines = output.splitlines()
+
+        header = None
+        result = None
+
+        for line in lines:
+            columns = [item.strip() for item in line.split(",")]
+
+            if "LdAvgMibs" in columns or "ChaseNS" in columns:
+                header = columns
+
+            elif header and len(columns) == len(header):
+                result = columns
+
+        if header and result:
+
+            row = dict(zip(header, result))
+
+            numeric_fields = {
+                "samples": "Samples",
+                "memory_bytes_per_thread": "Byte/thd",
+                "chase_threads": "ChaseThds",
+                "latency_ns": "ChaseNS",
+                "chase_bandwidth_mibs": "ChaseMibs",
+                "chase_deviation": "ChDeviate",
+                "load_threads": "LoadThds",
+                "max_bandwidth_mibs": "LdMaxMibs",
+                "average_bandwidth_mibs": "LdAvgMibs",
+                "bandwidth_deviation": "LdDeviate",
+            }
+
+            for metric_name, column_name in numeric_fields.items():
+                try:
+                    metrics[metric_name] = float(row[column_name])
+                except (KeyError, ValueError):
+                    pass
+
+            if row.get("ChaseArg"):
+                metrics["chase_arg"] = row.get("ChaseArg", "").strip()
+            metrics["workload"] = row.get("MemLdArg", "").strip()
+
+    # CORE-TO-CORE COMMUNICATION
+    elif benchmark == "pingpong":
+
+        pair_values = []
+
+        for line in output.splitlines():
+
+            match = re.match(
+                r"^\s*\d+\s*:\s*(.*)$",
+                line,
+            )
+
+            if not match:
+                continue
+
+            values = re.findall(
+                r"\d+(?:\.\d+)?",
+                match.group(1),
+            )
+
+            pair_values.extend(float(value) for value in values)
+
+        if pair_values:
+
+            metrics["pair_count"] = len(pair_values)
+            metrics["minimum_ns"] = min(pair_values)
+            metrics["maximum_ns"] = max(pair_values)
+            metrics["mean_ns"] = round(
+                statistics.mean(pair_values), 3
+            )
+            metrics["median_ns"] = round(
+                statistics.median(pair_values), 3
+            )
+
+            if len(pair_values) > 1:
+                metrics["standard_deviation_ns"] = round(
+                    statistics.stdev(pair_values), 3
+                )
+
+    # THREAD FAIRNESS
+    elif benchmark == "fairness":
+
+        current_mode = None
+        modes = {
+            "unrelaxed": [],
+            "relaxed": [],
+        }
+
+        for line in output.splitlines():
+
+            text = line.strip().lower()
+
+            if text == "unrelaxed:":
+                current_mode = "unrelaxed"
+                continue
+
+            if text == "relaxed:":
+                current_mode = "relaxed"
+                continue
+
+            if current_mode is None:
+                continue
+
+            match = re.search(
+                r":\s*avg\s+([\d.]+)\s+"
+                r"sdev\s+([\d.]+)\s+"
+                r"min\s+([\d.]+)\s+"
+                r"max\s+([\d.]+)",
+                line,
+                re.IGNORECASE,
+            )
+
+            if match:
+
+                modes[current_mode].append({
+                    "average_ns": float(match.group(1)),
+                    "standard_deviation_ns": float(match.group(2)),
+                    "minimum_ns": float(match.group(3)),
+                    "maximum_ns": float(match.group(4)),
+                })
+
+        for mode, rounds in modes.items():
+
+            if not rounds:
+                continue
+
+            metrics[mode] = {
+                "rounds": len(rounds),
+                "average_latency_ns": round(
+                    statistics.mean(
+                        item["average_ns"] for item in rounds
+                    ), 3
+                ),
+                "average_thread_deviation_ns": round(
+                    statistics.mean(
+                        item["standard_deviation_ns"] for item in rounds
+                    ), 3
+                ),
+                "minimum_ns": min(
+                    item["minimum_ns"] for item in rounds
+                ),
+                "maximum_ns": max(
+                    item["maximum_ns"] for item in rounds
+                ),
+                "round_details": rounds,
+            }
+
+    return metrics
+
+
+# ==================================================
+# BENCHMARK COMMANDS
+# ==================================================
+
+def build_command(choice, cores=None):
+
+    limit, _ = resolve_benchmark_cores(requested_cores=cores)
+    load_threads = limit if limit > 4 else min(limit, 2)
+
+    if choice == "1":
+
+        return [
+            str(BENCH_DIR / "multichase"),
+            "-m", "256m",
+            "-s", "64",
+            "-n", "5",
+            "-a",
+        ]
+
+    if choice == "2":
+
+        return [
+            str(BENCH_DIR / "multiload"),
+            "-l", "stream-sum",
+            "-m", "256m",
+            "-t", str(load_threads),
+            "-n", "2",
+        ]
+
+    if choice == "3":
+
+        return [
+            str(BENCH_DIR / "pingpong"),
+            "-u",
+        ]
+
+    if choice == "4":
+
+        return [
+            str(BENCH_DIR / "fairness"),
+            "-n", "5",
+        ]
+
+    if choice == "5_ml":
+
+        return [
+            str(BENCH_DIR / "multiload"),
+            "-c", "simple",
+            "-m", "256m",
+            "-s", "64",
+            "-n", "2",
+            "-a",
+        ]
+
+    if choice == "6_ld":
+
+        return [
+            str(BENCH_DIR / "multiload"),
+            "-c", "chaseload",
+            "-l", "stream-sum",
+            "-m", "256m",
+            "-t", str(load_threads),
+            "-n", "2",
+            "-a",
+        ]
+
+    raise ValueError("Invalid benchmark selection")
+
+
+# ==================================================
+# RUN BENCHMARK
+# ==================================================
+
+def run_benchmark(choice, batch_id=None, repetition=None, cores=None):
+
+    name, executable = PROGRAMS[choice]
+    command = build_command(choice, cores=cores)
+
+    if not Path(command[0]).is_file():
+        print("Benchmark executable not found:", command[0])
+        return None
+
+    exec_command, cpu_mask, core_limit = pin_command_to_standard_cores(command, cores=cores)
+
+    print("\nRunning:", name)
+    print("Command:", " ".join(exec_command))
+    print("\nPlease wait. Benchmark is running.\n")
+
+    start_time = time.time()
+
+    try:
+
+        result = subprocess.run(
+            exec_command,
+            capture_output=True,
+            text=True,
+            timeout=120,
+        )
+
+        duration = round(time.time() - start_time, 2)
+        stdout_text = (result.stdout or "")[:1_048_576]
+        stderr_text = (result.stderr or "")[:1_048_576]
+
+        record = {
+            "id": str(uuid.uuid4())[:8],
+            "benchmark": executable,
+            "benchmark_name": name,
+            "timestamp": datetime.now(IST).isoformat(timespec="seconds"),
+            "command": command,
+            "config": {
+                "executable": Path(command[0]).name,
+                "flags": command[1:],
+                "benchmark_cores": core_limit,
+                "pinned_cpus": cpu_mask,
+                "environment": "WSL2" if "microsoft" in platform.release().lower() else platform.system(),
+            },
+            "duration_seconds": duration,
+            "return_code": result.returncode,
+            "status": (
+                "success" if result.returncode == 0 else "failed"
+            ),
+            "stdout": stdout_text,
+            "stderr": stderr_text,
+            "metrics": parse_metrics(executable, stdout_text),
+            "batch_id": batch_id,
+            "repetition": repetition,
+        }
+
+    except subprocess.TimeoutExpired as error:
+
+        duration = round(time.time() - start_time, 2)
+        record = {
+            "id": str(uuid.uuid4())[:8],
+            "benchmark": executable,
+            "benchmark_name": name,
+            "timestamp": datetime.now(IST).isoformat(timespec="seconds"),
+            "command": command,
+            "config": {
+                "executable": Path(command[0]).name,
+                "flags": command[1:],
+                "benchmark_cores": core_limit,
+                "pinned_cpus": cpu_mask,
+                "environment": "WSL2" if "microsoft" in platform.release().lower() else platform.system(),
+            },
+            "duration_seconds": 120,
+            "return_code": None,
+            "status": "timeout",
+            "stdout": (error.stdout or "")[:1_048_576],
+            "stderr": (error.stderr or "")[:1_048_576],
+            "metrics": {},
+            "batch_id": batch_id,
+            "repetition": repetition,
+        }
+
+    save_record(record)
+
+    print("Status:", record["status"])
+    print("Duration:", duration, "seconds")
+
+    if record["metrics"]:
+        print("\nExtracted metrics:")
+
+        for key, value in record["metrics"].items():
+            print(f"{key}: {value}")
+
+    else:
+        print("\nNo structured metrics extracted.")
+
+    if record["status"] != "success":
+        print("\nError output:")
+        print(record["stderr"][:2000])
+
+    print("\nRaw benchmark output:")
+    print(record["stdout"][:4000])
+
+    return record
+
+
+# ==================================================
+# RUN ALL BENCHMARKS
+# ==================================================
+
+def run_all_benchmarks():
+
+    for choice in PROGRAMS:
+        run_benchmark(choice)
+
+
+# ==================================================
+# REPEATED TEST
+# ==================================================
+
+def run_repeated_test():
+
+    print("\nSelect benchmark:")
+
+    for key, (name, executable) in PROGRAMS.items():
+        print(f"{key}. {name}")
+
+    choice = input("Enter choice: ").strip()
+
+    if choice not in PROGRAMS:
+        print("Invalid selection.")
+        return
+
+    try:
+        count = int(input("Number of repetitions (2-10): "))
+    except ValueError:
+        print("Enter a valid number.")
+        return
+
+    if not 2 <= count <= 10:
+        print("Choose between 2 and 10 repetitions.")
+        return
+
+    batch_id = str(uuid.uuid4())[:8]
+
+    print("\nRepeated test batch:", batch_id)
+
+    for number in range(1, count + 1):
+
+        print(f"\nRepetition {number} of {count}")
+
+        run_benchmark(
+            choice,
+            batch_id,
+            number,
+        )
+
+    print("\nRepeated test completed.")
+    show_repeatability(batch_id)
+
+
+# ==================================================
+# REPEATABILITY ANALYSIS
+# ==================================================
+
+def show_repeatability(batch_id=None):
+
+    records = get_all_records()
+
+    if batch_id is None:
+
+        batches = [
+            record for record in records
+            if record.get("batch_id")
+        ]
+
+        if not batches:
+            print("No repeated tests found.")
+            return
+
+        batch_id = batches[-1]["batch_id"]
+
+    records = [
+        record for record in records
+        if record.get("batch_id") == batch_id
+        and record.get("status") == "success"
+    ]
+
+    print("\nRepeatability Analysis")
+    print("Batch ID:", batch_id)
+    print("Successful runs:", len(records))
+
+    if len(records) < 2:
+        print("At least two successful runs are required.")
+        return
+
+    metric_keys = set()
+
+    for record in records:
+        metric_keys.update(record.get("metrics", {}).keys())
+
+    for key in sorted(metric_keys):
+
+        values = []
+
+        for record in records:
+
+            value = record.get("metrics", {}).get(key)
+
+            if isinstance(value, (int, float)):
+                values.append(float(value))
+
+        if len(values) < 2:
+            continue
+
+        mean_value = statistics.mean(values)
+        deviation = statistics.stdev(values)
+
+        cv = deviation / mean_value * 100 if mean_value else 0
+
+        print("\nMetric:", key)
+        print("Mean:", round(mean_value, 3))
+        print("Minimum:", round(min(values), 3))
+        print("Maximum:", round(max(values), 3))
+        print("Standard deviation:", round(deviation, 3))
+        print("Coefficient of variation:", round(cv, 2), "%")
+
+
+# ==================================================
+# ANALYSE RESULTS
+# ==================================================
+
+def analyse_results():
+
+    records = get_all_records()
+
+    print("\nBenchmark History")
+    print("Total saved records:", len(records))
+
+    if not records:
+        print("No benchmark results available.")
+        return
+
+    for record in records[-10:]:
+
+        print("\n--------------------------------")
+
+        print("Date:", record.get("timestamp", "Unknown"))
+
+        print(
+            "Benchmark:",
+            record.get(
+                "benchmark_name",
+                record.get("benchmark", "Unknown"),
+            ),
+        )
+
+        print("Status:", record.get("status", "Legacy record"))
+
+        metrics = record.get("metrics", {})
+
+        if not metrics:
+            print("No structured metrics available.")
+            continue
+
+        for key, value in metrics.items():
+
+            if key == "round_details":
+                continue
+
+            print(f"{key}: {value}")
+
+
+# ==================================================
+# HTML REPORT
+# ==================================================
+
+def _build_scorecard_section(records):
+    """Build an optional workload-fit scorecard HTML section for the full report."""
+    try:
+        import performance_scoring
+        scorecard = performance_scoring.build_scorecard(records)
+    except Exception:
+        return ""
+
+    scores = scorecard.get("scores", {})
+    measurements = scorecard.get("measurements", {})
+    labels = [
+        ("Everyday work", scores.get("everyday_work")),
+        ("Programming", scores.get("programming")),
+        ("Multitasking", scores.get("multitasking")),
+        ("GPU compute", scores.get("gpu_compute")),
+        ("Overall score", scores.get("overall")),
+    ]
+    score_rows = "".join(
+        f"<tr><th>{html.escape(name)}</th>"
+        f"<td>{html.escape(f'{val:.1f}/100' if val is not None else 'Not rated (missing data)')}</td></tr>"
+        for name, val in labels
+    )
+    metric_rows = "".join(
+        f"<tr><th>{html.escape(str(k))}</th>"
+        f"<td>{html.escape(str(v) if v is not None else 'Not measured')}</td></tr>"
+        for k, v in measurements.items()
+    )
+    return f"""
+<h2>PC Usage Scorecard Summary</h2>
+<table>
+{score_rows}
+</table>
+<h3>Latest Scorecard Measurements</h3>
+<table>
+{metric_rows}
+</table>
+"""
+
+
+def generate_report(open_browser=False):
+
+    info = detect_system_info()
+    records = get_all_records()
+
+    successful = sum(
+        1 for record in records
+        if record.get("status") == "success"
+    )
+
+    failed = sum(
+        1 for record in records
+        if record.get("status") in ("failed", "timeout")
+    )
+
+    scorecard_section = _build_scorecard_section(records)
+
+    rows = []
+
+    for record in reversed(records):
+
+        metrics = record.get("metrics", {})
+
+        metric_text = json.dumps(metrics, indent=2)
+
+        raw_output = html.escape(
+            str(record.get("stdout", "No raw output saved"))
+        )
+
+        rows.append(f"""
+        <tr>
+            <td>{html.escape(_format_ist_timestamp(record.get('timestamp', '')))}</td>
+            <td>{html.escape(str(record.get('benchmark_name', record.get('benchmark', ''))))}</td>
+            <td>{html.escape(str(record.get('status', 'Legacy')))}</td>
+            <td><pre>{html.escape(metric_text)}</pre></td>
+            <td>{html.escape(str(record.get('duration_seconds', '')))}</td>
+        </tr>
+        <tr>
+            <td colspan="5">
+                <details>
+                    <summary>View raw output</summary>
+                    <pre>{raw_output}</pre>
+                </details>
+            </td>
+        </tr>
+        """)
+
+    system_rows = "".join(
+        f"<tr><th>{html.escape(str(key))}</th>"
+        f"<td>{html.escape(_format_ist_timestamp(value) if key == 'detected_at' else str(value))}</td></tr>"
+        for key, value in info.items()
+    )
+
+    report = f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Benchmark Agent Report</title>
+<style>
+body {{
+    font-family: Arial, sans-serif;
+    margin: 35px;
+    color: #222;
+}}
+h1, h2 {{
+    color: #183153;
+}}
+table {{
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 25px;
+}}
+th, td {{
+    border: 1px solid #ccc;
+    padding: 10px;
+    text-align: left;
+    vertical-align: top;
+}}
+th {{
+    background: #edf2f7;
+}}
+pre {{
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    background: #f4f4f4;
+    padding: 12px;
+}}
+summary {{
+    cursor: pointer;
+}}
+</style>
+</head>
+<body>
+
+<h1>Benchmark Agent Performance Report</h1>
+
+<p>Generated: {datetime.now(IST).strftime('%d %B %Y, %H:%M:%S %Z')}</p>
+
+<h2>System Information</h2>
+<table>
+{system_rows}
+</table>
+
+<h2>Benchmark Summary</h2>
+<p>Total records: {len(records)}</p>
+<p>Successful runs: {successful}</p>
+<p>Failed or timed-out runs: {failed}</p>
+
+{scorecard_section}
+
+<h2>Benchmark Results and History</h2>
+
+<table>
+<tr>
+<th>Date</th>
+<th>Benchmark</th>
+<th>Status</th>
+<th>Metrics</th>
+<th>Duration (seconds)</th>
+</tr>
+
+{''.join(rows)}
+
+</table>
+
+<h2>Environment Limitations</h2>
+
+<p>
+This report describes the environment exposed to Linux by WSL2
+when running inside WSL. Results should not automatically be
+treated as bare-metal hardware measurements. Background processes,
+thermal conditions, virtualization and CPU scheduling can affect
+benchmark results.
+</p>
+
+</body>
+</html>
+"""
+
+    REPORT_FILE.write_text(report, encoding="utf-8")
+
+    print("\nHTML report generated successfully.")
+    print("Location:", REPORT_FILE)
+
+    if open_browser:
+        try:
+            import scorecard_website
+            opened, detail = scorecard_website.open_in_windows_browser(REPORT_FILE)
+            if opened:
+                print("Opened report in Windows browser:", detail)
+            else:
+                print("Could not auto-open Windows browser:", detail)
+        except Exception as exc:
+            print("Could not auto-open Windows browser:", exc)
+
+    return REPORT_FILE
+
+
+# ==================================================
+# SYSTEM INFORMATION DISPLAY
+# ==================================================
+
+def show_system_info():
+
+    info = detect_system_info()
+
+    print("\nSystem Information")
+
+    for key, value in info.items():
+        print(f"{key}: {value}")
+
+
+# ==================================================
+# MAIN MENU
+# ==================================================
+
+def main():
+
+    print("====================================")
+    print("       PYTHON BENCHMARK AGENT")
+    print("====================================")
+
+    detect_system_info()
+
+    while True:
+
+        print("""
+1. Memory latency benchmark
+2. Memory bandwidth benchmark
+3. Core-to-core communication benchmark
+4. Thread fairness benchmark
+5. Run all benchmarks
+6. Show system information
+7. Analyse benchmark results
+8. Generate HTML performance report
+9. Run repeated benchmark test
+10. Analyse latest repeated test
+11. Multiload latency benchmark
+12. Loaded latency benchmark
+0. Exit
+""")
+
+        choice = input("Select an option: ").strip()
+
+        if choice in PROGRAMS:
+            run_benchmark(choice)
+
+        elif choice == "11":
+            run_benchmark("5_ml")
+
+        elif choice == "12":
+            run_benchmark("6_ld")
+
+        elif choice == "5":
+            run_all_benchmarks()
+
+        elif choice == "6":
+            show_system_info()
+
+        elif choice == "7":
+            analyse_results()
+
+        elif choice == "8":
+            generate_report()
+
+        elif choice == "9":
+            run_repeated_test()
+
+        elif choice == "10":
+            show_repeatability()
+
+        elif choice == "0":
+            print("Exiting Benchmark Agent.")
+            break
+
+        else:
+            print("Invalid choice. Please select a valid option.")
+
+
+if __name__ == "__main__":
+    main()
