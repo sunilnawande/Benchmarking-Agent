@@ -10,6 +10,7 @@ command -v python3 >/dev/null 2>&1 || missing_pkgs+=(python3 python3-venv)
 command -v git >/dev/null 2>&1 || missing_pkgs+=(git)
 command -v gcc >/dev/null 2>&1 || missing_pkgs+=(build-essential)
 command -v make >/dev/null 2>&1 || missing_pkgs+=(make)
+command -v perl >/dev/null 2>&1 || missing_pkgs+=(perl)
 command -v sysbench >/dev/null 2>&1 || missing_pkgs+=(sysbench)
 command -v fio >/dev/null 2>&1 || missing_pkgs+=(fio)
 command -v ping >/dev/null 2>&1 || missing_pkgs+=(iputils-ping)
@@ -31,7 +32,12 @@ fi
 echo "Installing Python dependencies..."
 ./venv/bin/pip install -q -r requirements.txt
 
-if [ ! -x "./multichase/multichase" ] && [ ! -x "$HOME/multichase/multichase" ] && [ ! -x "$HOME/sunil/multichase/multichase" ]; then
+if [ -f "./multichase/Makefile" ]; then
+    if [ ! -x "./multichase/multichase" ] || [ ! -x "./multichase/multiload" ] || [ ! -x "./multichase/pingpong" ] || [ ! -x "./multichase/fairness" ]; then
+        echo "Compiling bundled Google Multichase in ./multichase..."
+        make -C ./multichase
+    fi
+elif [ ! -x "./multichase/multichase" ] && [ ! -x "$HOME/multichase/multichase" ] && [ ! -x "$HOME/sunil/multichase/multichase" ]; then
     echo "Cloning and compiling Google Multichase into ./multichase..."
     git clone https://github.com/google/multichase.git ./multichase
     make -C ./multichase

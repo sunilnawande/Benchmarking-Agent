@@ -22,21 +22,77 @@ DEFAULT_BENCHMARK_CORES = 4
 STANDARD_BENCHMARK_CORES = DEFAULT_BENCHMARK_CORES
 
 
+MULTICHASE_BINARIES = ("multichase", "multiload", "pingpong", "fairness")
+
+
+def _has_all_multichase_binaries(directory: Path) -> bool:
+    return all(os.access(directory / exe, os.X_OK) for exe in MULTICHASE_BINARIES)
+
+
 def _resolve_bench_dir():
     """Locate compiled Google Multichase binaries across different user machines."""
     candidates = []
     env_dir = os.environ.get("MULTICHASE_DIR", "").strip()
     if env_dir:
         candidates.append(Path(env_dir).expanduser())
+    which_mc = shutil.which("multichase")
+    if which_mc:
+        candidates.append(Path(which_mc).resolve().parent)
     candidates.extend([
         BASE_DIR / "multichase",
+        BASE_DIR.parent / "multichase",
         Path.home() / "multichase",
+        Path.home() / "google" / "multichase",
         Path.home() / "sunil" / "multichase",
     ])
     for candidate in candidates:
-        if (candidate / "multichase").is_file():
+        if _has_all_multichase_binaries(candidate):
             return candidate
-    return candidates[0]
+    return BASE_DIR / "multichase"
+
+
+def ensure_multichase_built():
+    """Ensure Multichase executables exist, compiling bundled ./multichase source if needed."""
+    global BENCH_DIR
+    resolved = _resolve_bench_dir()
+    if _has_all_multichase_binaries(resolved):
+        BENCH_DIR = resolved
+        return BENCH_DIR
+
+    local_dir = BASE_DIR / "multichase"
+    make_bin = shutil.which("make")
+    cc_bin = shutil.which("gcc") or shutil.which("cc")
+    git_bin = shutil.which("git")
+
+    if not (local_dir / "Makefile").is_file() and git_bin and not local_dir.exists():
+        print("\nGoogle Multichase source not found; cloning into", local_dir)
+        subprocess.run(
+            [git_bin, "clone", "https://github.com/google/multichase.git", str(local_dir)],
+            check=False,
+            timeout=60,
+        )
+
+    if (local_dir / "Makefile").is_file():
+        if not make_bin or not cc_bin:
+            print(
+                "\nGoogle Multichase needs compilation, but build tools are missing.\n"
+                "Install them with: sudo apt update && sudo apt install -y build-essential make perl"
+            )
+            return BENCH_DIR
+        print(f"\nBuilding Google Multichase binaries in {local_dir} (first-time setup)...")
+        proc = subprocess.run(
+            [make_bin, "-C", str(local_dir)],
+            capture_output=True,
+            text=True,
+            timeout=90,
+            check=False,
+        )
+        if proc.returncode == 0 and _has_all_multichase_binaries(local_dir):
+            print("Google Multichase built successfully.")
+            BENCH_DIR = local_dir
+            return BENCH_DIR
+        print("Failed to compile Google Multichase:", (proc.stderr or proc.stdout or "").strip()[:400])
+    return BENCH_DIR
 
 
 BENCH_DIR = _resolve_bench_dir()
@@ -509,6 +565,7 @@ def parse_metrics(benchmark, output):
 
 def build_command(choice, cores=None):
 
+    ensure_multichase_built()
     limit, _ = resolve_benchmark_cores(requested_cores=cores)
     load_threads = limit if limit > 4 else min(limit, 2)
 
@@ -583,6 +640,7 @@ def run_benchmark(choice, batch_id=None, repetition=None, cores=None):
 
     if not Path(command[0]).is_file():
         print("Benchmark executable not found:", command[0])
+        print("Run ./setup_laptop.sh (requires: sudo apt install -y build-essential make perl) or set MULTICHASE_DIR.")
         return None
 
     exec_command, cpu_mask, core_limit = pin_command_to_standard_cores(command, cores=cores)

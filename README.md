@@ -17,14 +17,14 @@ AI-assisted local PC benchmarking, diagnostics, HTML scorecard/report generation
 On each laptop in Ubuntu WSL2:
 
 ```bash
-sudo apt update && sudo apt install -y git sysbench fio iputils-ping build-essential
-git clone https://github.com/sunilnawande/BenchmarkAgent.git
-cd BenchmarkAgent
+sudo apt update && sudo apt install -y git sysbench fio iputils-ping build-essential perl
+git clone https://github.com/sunilnawande/Benchmarking-Agent.git
+cd Benchmarking-Agent
 ./setup_laptop.sh
 ./run_agent.sh
 ```
 
-`setup_laptop.sh` sets up `./venv`, installs `requirements.txt`, and builds [Google Multichase](https://github.com/google/multichase.git) into `./multichase` automatically. After running option `1` (`run full benchmark`) or `2` (`run google multichase`), copy the generated `peer_export_<host>.json` into `peer_reports/` on your comparison machine and run option `5` (`compare all laptops`).
+`setup_laptop.sh` sets up `./venv`, installs `requirements.txt`, and builds the bundled [Google Multichase](https://github.com/google/multichase.git) source in `./multichase` automatically (if you run `python ai_agent.py` directly before `setup_laptop.sh`, the agent also compiles `./multichase` automatically on first run). After running option `1` (`run full benchmark`) or `2` (`run google multichase`), copy the generated `peer_export_<host>.json` into `peer_reports/` on your comparison machine and run option `5` (`compare all laptops`).
 
 Set your AI endpoint environment variables (optional—shortcuts `1`–`9` and local comparison work without an AI key) by copying `.env.example` to `.env`:
 
@@ -33,7 +33,7 @@ cp .env.example .env
 # Then edit .env to set COMPANY_AI_API_KEY (or GROQ_API_KEY)
 ```
 
-*(What stays local and is not pushed to Git: `venv/`, `multichase/`, `.env`, `results.json`, `system_info.json`, `*.html` reports, `peer_export_*.json`, and machine reports inside `peer_reports/`.)*
+*(What stays local on each machine: `venv/` is created per-laptop by `./setup_laptop.sh`, and `.env` holds your optional local API keys.)*
 
 ## Usage
 
