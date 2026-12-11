@@ -1,0 +1,637 @@
+{
+    "system_info": {
+        "hostname": "Whileone-IT-35",
+        "manufacturer": "LENOVO",
+        "model": "82VG",
+        "cpu": "AMD Ryzen 3 7320U with Radeon Graphics",
+        "compiler": "gcc (Ubuntu 11.4.0-1ubuntu1~22.04.3) 11.4.0",
+        "architecture": "x86_64",
+        "physical_cores": 4,
+        "host_threads": 8,
+        "logical_cpus": 8,
+        "benchmark_cores": 4,
+        "pinned_cpus": "0-3",
+        "windows_ram_gb": 5.74,
+        "memory_gb": 2.71,
+        "os_version": "Ubuntu 22.04.5 LTS",
+        "windows_os": "Microsoft Windows 11 Home Single Language",
+        "windows_os_version": "10.0.26300",
+        "operating_system": "Linux-6.6.87.2-microsoft-standard-WSL2-x86_64-with-glibc2.35",
+        "kernel": "6.6.87.2-microsoft-standard-WSL2",
+        "kernel_version": "6.6.87.2-microsoft-standard-WSL2 (#1 SMP PREEMPT_DYNAMIC Thu Jun  5 18:30:46 UTC 2025)",
+        "python_version": "3.10.12",
+        "wsl": true,
+        "detected_at": "2026-12-10T15:02:44+05:30"
+    },
+    "results": [
+        {
+            "id": "c4491c97",
+            "benchmark": "cpu",
+            "benchmark_name": "CPU Performance",
+            "timestamp": "2026-12-10T15:01:29+05:30",
+            "status": "success",
+            "command": "sysbench cpu --cpu-max-prime=20000 --threads=4",
+            "config": {
+                "tool": "sysbench",
+                "cpu_max_prime": 20000,
+                "single_threads": 1,
+                "multi_threads": 4,
+                "benchmark_cores": 4,
+                "pinned_cpus": "0-3",
+                "compiler": "gcc (Ubuntu 11.4.0-1ubuntu1~22.04.3) 11.4.0",
+                "environment": "WSL2"
+            },
+            "duration_seconds": 20.0,
+            "system_info": {
+                "hostname": "Whileone-IT-35",
+                "manufacturer": "LENOVO",
+                "model": "82VG",
+                "cpu": "AMD Ryzen 3 7320U with Radeon Graphics",
+                "compiler": "gcc (Ubuntu 11.4.0-1ubuntu1~22.04.3) 11.4.0",
+                "architecture": "x86_64",
+                "physical_cores": 4,
+                "host_threads": 8,
+                "logical_cpus": 8,
+                "benchmark_cores": 4,
+                "pinned_cpus": "0-3",
+                "windows_ram_gb": 5.74,
+                "memory_gb": 2.71,
+                "os_version": "Ubuntu 22.04.5 LTS",
+                "windows_os": "Microsoft Windows 11 Home Single Language",
+                "windows_os_version": "10.0.26300",
+                "operating_system": "Linux-6.6.87.2-microsoft-standard-WSL2-x86_64-with-glibc2.35",
+                "kernel": "6.6.87.2-microsoft-standard-WSL2",
+                "kernel_version": "6.6.87.2-microsoft-standard-WSL2 (#1 SMP PREEMPT_DYNAMIC Thu Jun  5 18:30:46 UTC 2025)",
+                "python_version": "3.10.12",
+                "wsl": true,
+                "detected_at": "2026-12-10T15:01:09+05:30"
+            },
+            "metrics": {
+                "single_thread": {
+                    "threads": 1,
+                    "events_per_second": 692.24,
+                    "total_events": 6924,
+                    "total_time_seconds": 10.0012,
+                    "latency_min_ms": 1.36,
+                    "latency_average_ms": 1.44,
+                    "latency_max_ms": 5.12,
+                    "latency_95th_percentile_ms": 1.52
+                },
+                "multi_thread": {
+                    "threads": 4,
+                    "events_per_second": 1997.59,
+                    "total_events": 19982,
+                    "total_time_seconds": 10.0018,
+                    "latency_min_ms": 1.37,
+                    "latency_average_ms": 2.0,
+                    "latency_max_ms": 5.58,
+                    "latency_95th_percentile_ms": 2.86
+                },
+                "multi_thread_speedup": 2.89
+            },
+            "stdout": "SINGLE-THREAD TEST\nsysbench 1.0.20 (using system LuaJIT 2.1.0-beta3)\n\nRunning the test with following options:\nNumber of threads: 1\nInitializing random number generator from current time\n\n\nPrime numbers limit: 20000\n\nInitializing worker threads...\n\nThreads started!\n\nCPU speed:\n    events per second:   692.24\n\nGeneral statistics:\n    total time:                          10.0012s\n    total number of events:              6924\n\nLatency (ms):\n         min:                                    1.36\n         avg:                                    1.44\n         max:                                    5.12\n         95th percentile:                        1.52\n         sum:                                 9990.23\n\nThreads fairness:\n    events (avg/stddev):           6924.0000/0.00\n    execution time (avg/stddev):   9.9902/0.00\n\n\nMULTI-THREAD TEST\nsysbench 1.0.20 (using system LuaJIT 2.1.0-beta3)\n\nRunning the test with following options:\nNumber of threads: 4\nInitializing random number generator from current time\n\n\nPrime numbers limit: 20000\n\nInitializing worker threads...\n\nThreads started!\n\nCPU speed:\n    events per second:  1997.59\n\nGeneral statistics:\n    total time:                          10.0018s\n    total number of events:              19982\n\nLatency (ms):\n         min:                                    1.37\n         avg:                                    2.00\n         max:                                    5.58\n         95th percentile:                        2.86\n         sum:                                39977.34\n\nThreads fairness:\n    events (avg/stddev):           4995.5000/61.47\n    execution time (avg/stddev):   9.9943/0.00\n\n",
+            "stderr": "",
+            "batch_id": "1a74b371",
+            "repetition": 1
+        },
+        {
+            "id": "c38beb56",
+            "benchmark": "multichase",
+            "benchmark_name": "Memory latency",
+            "timestamp": "2026-12-10T15:01:33+05:30",
+            "command": [
+                "/home/disha/Benchmarking-Agent/multichase/multichase",
+                "-m",
+                "256m",
+                "-s",
+                "64",
+                "-n",
+                "5",
+                "-a"
+            ],
+            "config": {
+                "executable": "multichase",
+                "flags": [
+                    "-m",
+                    "256m",
+                    "-s",
+                    "64",
+                    "-n",
+                    "5",
+                    "-a"
+                ],
+                "benchmark_cores": 4,
+                "pinned_cpus": "0-3",
+                "environment": "WSL2"
+            },
+            "duration_seconds": 4.19,
+            "return_code": 0,
+            "status": "success",
+            "stdout": "83.849\n",
+            "stderr": "",
+            "metrics": {
+                "latency_ns": 83.849
+            },
+            "batch_id": null,
+            "repetition": null
+        },
+        {
+            "id": "93d43b7a",
+            "benchmark": "multiload_latency",
+            "benchmark_name": "Multiload latency",
+            "timestamp": "2026-12-10T15:01:41+05:30",
+            "command": [
+                "/home/disha/Benchmarking-Agent/multichase/multiload",
+                "-c",
+                "simple",
+                "-m",
+                "256m",
+                "-s",
+                "64",
+                "-n",
+                "2",
+                "-a"
+            ],
+            "config": {
+                "executable": "multiload",
+                "flags": [
+                    "-c",
+                    "simple",
+                    "-m",
+                    "256m",
+                    "-s",
+                    "64",
+                    "-n",
+                    "2",
+                    "-a"
+                ],
+                "benchmark_cores": 4,
+                "pinned_cpus": "0-3",
+                "environment": "WSL2"
+            },
+            "duration_seconds": 8.2,
+            "return_code": 0,
+            "status": "success",
+            "stdout": "Samples\t, Byte/thd\t, ChaseThds\t, ChaseNS\t, ChaseMibs\t, ChDeviate\t, LoadThds\t, LdMaxMibs\t, LdAvgMibs\t, LdDeviate\t, ChaseArg\t, MemLdArg\n2     \t, 268435456  \t, 1       \t, 82.545  \t, 92      \t, 0.010   \t, 0       \t, 0       \t, 0       \t, 0.000   \t, simple\t, --------\n",
+            "stderr": "",
+            "metrics": {
+                "samples": 2.0,
+                "memory_bytes_per_thread": 268435456.0,
+                "chase_threads": 1.0,
+                "latency_ns": 82.545,
+                "chase_bandwidth_mibs": 92.0,
+                "chase_deviation": 0.01,
+                "load_threads": 0.0,
+                "max_bandwidth_mibs": 0.0,
+                "average_bandwidth_mibs": 0.0,
+                "bandwidth_deviation": 0.0,
+                "chase_arg": "simple",
+                "workload": "--------"
+            },
+            "batch_id": null,
+            "repetition": null
+        },
+        {
+            "id": "b34023fa",
+            "benchmark": "multiload",
+            "benchmark_name": "Memory bandwidth",
+            "timestamp": "2026-12-10T15:01:52+05:30",
+            "command": [
+                "/home/disha/Benchmarking-Agent/multichase/multiload",
+                "-l",
+                "stream-sum",
+                "-m",
+                "256m",
+                "-t",
+                "2",
+                "-n",
+                "2"
+            ],
+            "config": {
+                "executable": "multiload",
+                "flags": [
+                    "-l",
+                    "stream-sum",
+                    "-m",
+                    "256m",
+                    "-t",
+                    "2",
+                    "-n",
+                    "2"
+                ],
+                "benchmark_cores": 4,
+                "pinned_cpus": "0-3",
+                "environment": "WSL2"
+            },
+            "duration_seconds": 10.83,
+            "return_code": 0,
+            "status": "success",
+            "stdout": "Samples\t, Byte/thd\t, ChaseThds\t, ChaseNS\t, ChaseMibs\t, ChDeviate\t, LoadThds\t, LdMaxMibs\t, LdAvgMibs\t, LdDeviate\t, ChaseArg\t, MemLdArg\n2     \t, 268435456  \t, 0       \t, 0.000   \t, 0       \t, 0.000   \t, 2       \t, 20867   \t, 20798   \t, 0.007   \t, --------\t, stream-sum\n",
+            "stderr": "",
+            "metrics": {
+                "samples": 2.0,
+                "memory_bytes_per_thread": 268435456.0,
+                "chase_threads": 0.0,
+                "latency_ns": 0.0,
+                "chase_bandwidth_mibs": 0.0,
+                "chase_deviation": 0.0,
+                "load_threads": 2.0,
+                "max_bandwidth_mibs": 20867.0,
+                "average_bandwidth_mibs": 20798.0,
+                "bandwidth_deviation": 0.007,
+                "chase_arg": "--------",
+                "workload": "stream-sum"
+            },
+            "batch_id": null,
+            "repetition": null
+        },
+        {
+            "id": "6576e1ec",
+            "benchmark": "loaded_latency",
+            "benchmark_name": "Loaded latency",
+            "timestamp": "2026-12-10T15:02:03+05:30",
+            "command": [
+                "/home/disha/Benchmarking-Agent/multichase/multiload",
+                "-c",
+                "chaseload",
+                "-l",
+                "stream-sum",
+                "-m",
+                "256m",
+                "-t",
+                "2",
+                "-n",
+                "2",
+                "-a"
+            ],
+            "config": {
+                "executable": "multiload",
+                "flags": [
+                    "-c",
+                    "chaseload",
+                    "-l",
+                    "stream-sum",
+                    "-m",
+                    "256m",
+                    "-t",
+                    "2",
+                    "-n",
+                    "2",
+                    "-a"
+                ],
+                "benchmark_cores": 4,
+                "pinned_cpus": "0-3",
+                "environment": "WSL2"
+            },
+            "duration_seconds": 11.17,
+            "return_code": 0,
+            "status": "success",
+            "stdout": "Samples\t, Byte/thd\t, ChaseThds\t, ChaseNS\t, ChaseMibs\t, ChDeviate\t, LoadThds\t, LdMaxMibs\t, LdAvgMibs\t, LdDeviate\t, ChaseArg\t, MemLdArg\n2     \t, 268435456  \t, 1       \t, 142.787 \t, 53      \t, 0.000   \t, 1       \t, 11631   \t, 11496   \t, 0.023   \t, chaseload\t, stream-sum\n",
+            "stderr": "",
+            "metrics": {
+                "samples": 2.0,
+                "memory_bytes_per_thread": 268435456.0,
+                "chase_threads": 1.0,
+                "latency_ns": 142.787,
+                "chase_bandwidth_mibs": 53.0,
+                "chase_deviation": 0.0,
+                "load_threads": 1.0,
+                "max_bandwidth_mibs": 11631.0,
+                "average_bandwidth_mibs": 11496.0,
+                "bandwidth_deviation": 0.023,
+                "chase_arg": "chaseload",
+                "workload": "stream-sum"
+            },
+            "batch_id": null,
+            "repetition": null
+        },
+        {
+            "id": "856be8d3",
+            "benchmark": "pingpong",
+            "benchmark_name": "Core-to-core communication",
+            "timestamp": "2026-12-10T15:02:09+05:30",
+            "command": [
+                "/home/disha/Benchmarking-Agent/multichase/pingpong",
+                "-u"
+            ],
+            "config": {
+                "executable": "pingpong",
+                "flags": [
+                    "-u"
+                ],
+                "benchmark_cores": 4,
+                "pinned_cpus": "0-3",
+                "environment": "WSL2"
+            },
+            "duration_seconds": 5.33,
+            "return_code": 0,
+            "status": "success",
+            "stdout": "avg latency to communicate a modified line from one core to another\ntimes are in ns\n\n          1       2       3\n 0:   194.0   202.9   193.2\n 1:           189.5   188.5\n 2:                   191.2\n\n",
+            "stderr": "",
+            "metrics": {
+                "pair_count": 6,
+                "minimum_ns": 188.5,
+                "maximum_ns": 202.9,
+                "mean_ns": 193.217,
+                "median_ns": 192.2,
+                "standard_deviation_ns": 5.187
+            },
+            "batch_id": null,
+            "repetition": null
+        },
+        {
+            "id": "a7da5d9f",
+            "benchmark": "fairness",
+            "benchmark_name": "Thread fairness",
+            "timestamp": "2026-12-10T15:02:15+05:30",
+            "command": [
+                "/home/disha/Benchmarking-Agent/multichase/fairness",
+                "-n",
+                "5"
+            ],
+            "config": {
+                "executable": "fairness",
+                "flags": [
+                    "-n",
+                    "5"
+                ],
+                "benchmark_cores": 4,
+                "pinned_cpus": "0-3",
+                "environment": "WSL2"
+            },
+            "duration_seconds": 6.02,
+            "return_code": 0,
+            "status": "success",
+            "stdout": "results are avg latency per locked increment in ns, one column per thread\ncpu:     0       1       2       3  \nunrelaxed:\n      40.1    31.6    41.1    36.7 : avg   37.4  sdev    4.3  min   31.6  max   41.1\n      35.4    35.8    44.1    39.7 : avg   38.8  sdev    4.0  min   35.4  max   44.1\n      38.2    38.9    37.9    36.2 : avg   37.8  sdev    1.1  min   36.2  max   38.9\n      37.4    36.1    38.2    37.0 : avg   37.2  sdev    0.9  min   36.1  max   38.2\n      36.7    39.0    37.9    38.6 : avg   38.0  sdev    1.0  min   36.7  max   39.0\nrelaxed:\n      44.8    44.9    43.1    45.4 : avg   44.6  sdev    1.0  min   43.1  max   45.4\n      46.2    44.1    42.6    46.4 : avg   44.8  sdev    1.8  min   42.6  max   46.4\n      44.1    45.9    45.1    44.9 : avg   45.0  sdev    0.7  min   44.1  max   45.9\n      42.9    46.3    42.9    47.3 : avg   44.9  sdev    2.3  min   42.9  max   47.3\n      45.3    42.0    44.8    46.7 : avg   44.7  sdev    2.0  min   42.0  max   46.7\n",
+            "stderr": "",
+            "metrics": {
+                "unrelaxed": {
+                    "rounds": 5,
+                    "average_latency_ns": 37.84,
+                    "average_thread_deviation_ns": 2.26,
+                    "minimum_ns": 31.6,
+                    "maximum_ns": 44.1,
+                    "round_details": [
+                        {
+                            "average_ns": 37.4,
+                            "standard_deviation_ns": 4.3,
+                            "minimum_ns": 31.6,
+                            "maximum_ns": 41.1
+                        },
+                        {
+                            "average_ns": 38.8,
+                            "standard_deviation_ns": 4.0,
+                            "minimum_ns": 35.4,
+                            "maximum_ns": 44.1
+                        },
+                        {
+                            "average_ns": 37.8,
+                            "standard_deviation_ns": 1.1,
+                            "minimum_ns": 36.2,
+                            "maximum_ns": 38.9
+                        },
+                        {
+                            "average_ns": 37.2,
+                            "standard_deviation_ns": 0.9,
+                            "minimum_ns": 36.1,
+                            "maximum_ns": 38.2
+                        },
+                        {
+                            "average_ns": 38.0,
+                            "standard_deviation_ns": 1.0,
+                            "minimum_ns": 36.7,
+                            "maximum_ns": 39.0
+                        }
+                    ]
+                },
+                "relaxed": {
+                    "rounds": 5,
+                    "average_latency_ns": 44.8,
+                    "average_thread_deviation_ns": 1.56,
+                    "minimum_ns": 42.0,
+                    "maximum_ns": 47.3,
+                    "round_details": [
+                        {
+                            "average_ns": 44.6,
+                            "standard_deviation_ns": 1.0,
+                            "minimum_ns": 43.1,
+                            "maximum_ns": 45.4
+                        },
+                        {
+                            "average_ns": 44.8,
+                            "standard_deviation_ns": 1.8,
+                            "minimum_ns": 42.6,
+                            "maximum_ns": 46.4
+                        },
+                        {
+                            "average_ns": 45.0,
+                            "standard_deviation_ns": 0.7,
+                            "minimum_ns": 44.1,
+                            "maximum_ns": 45.9
+                        },
+                        {
+                            "average_ns": 44.9,
+                            "standard_deviation_ns": 2.3,
+                            "minimum_ns": 42.9,
+                            "maximum_ns": 47.3
+                        },
+                        {
+                            "average_ns": 44.7,
+                            "standard_deviation_ns": 2.0,
+                            "minimum_ns": 42.0,
+                            "maximum_ns": 46.7
+                        }
+                    ]
+                }
+            },
+            "batch_id": null,
+            "repetition": null
+        },
+        {
+            "id": "d40a0a2d",
+            "benchmark": "disk",
+            "benchmark_name": "Disk I/O (fio)",
+            "timestamp": "2026-12-10T15:02:37+05:30",
+            "status": "success",
+            "command": "fio temporary-file tests (256 MiB)",
+            "config": {
+                "tool": "fio",
+                "size": "256M",
+                "ioengine": "libaio",
+                "direct": 0,
+                "benchmark_cores": 4,
+                "pinned_cpus": "0-3",
+                "tests": {
+                    "sequential_write": [
+                        "--rw=write",
+                        "--bs=1M",
+                        "--iodepth=1"
+                    ],
+                    "sequential_read": [
+                        "--rw=read",
+                        "--bs=1M",
+                        "--iodepth=1"
+                    ],
+                    "random_read": [
+                        "--rw=randread",
+                        "--bs=4k",
+                        "--iodepth=16"
+                    ],
+                    "random_write": [
+                        "--rw=randwrite",
+                        "--bs=4k",
+                        "--iodepth=16"
+                    ]
+                }
+            },
+            "duration_seconds": 22.01,
+            "metrics": {
+                "sequential_write": {
+                    "bandwidth_bytes_per_second": 498950661,
+                    "iops": 475.836431,
+                    "latency_mean_ns": 2093747.851562,
+                    "latency_p95_ns": null
+                },
+                "sequential_read": {
+                    "bandwidth_bytes_per_second": 604584360,
+                    "iops": 576.576577,
+                    "latency_mean_ns": 1019915.257813,
+                    "latency_p95_ns": null
+                },
+                "random_read": {
+                    "bandwidth_bytes_per_second": 14178178,
+                    "iops": 3461.469392,
+                    "latency_mean_ns": 4592744.707596,
+                    "latency_p95_ns": null
+                },
+                "random_write": {
+                    "bandwidth_bytes_per_second": 448139325,
+                    "iops": 109409.015025,
+                    "latency_mean_ns": 120325.166641,
+                    "latency_p95_ns": null
+                }
+            },
+            "stdout": "$ /usr/bin/fio --name=agent_disk_test --filename=/home/disha/Benchmarking-Agent/.benchmark-agent-fio-test.bin --size=256M --ioengine=libaio --direct=0 --time_based=0 --group_reporting --output-format=json --rw=write --bs=1M --iodepth=1\n{\n  \"fio version\" : \"fio-3.28\",\n  \"timestamp\" : 1796895136,\n  \"timestamp_ms\" : 1796895136288,\n  \"time\" : \"Thu Dec 10 15:02:16 2026\",\n  \"jobs\" : [\n    {\n      \"jobname\" : \"agent_disk_test\",\n      \"groupid\" : 0,\n      \"error\" : 0,\n      \"eta\" : 2147483647,\n      \"elapsed\" : 1,\n      \"job options\" : {\n        \"name\" : \"agent_disk_test\",\n        \"filename\" : \"/home/disha/Benchmarking-Agent/.benchmark-agent-fio-test.bin\",\n        \"size\" : \"256M\",\n        \"ioengine\" : \"libaio\",\n        \"direct\" : \"0\",\n        \"time_based\" : \"0\",\n        \"rw\" : \"write\",\n        \"bs\" : \"1M\",\n        \"iodepth\" : \"1\"\n      },\n      \"read\" : {\n        \"io_bytes\" : 0,\n        \"io_kbytes\" : 0,\n        \"bw_bytes\" : 0,\n        \"bw\" : 0,\n        \"iops\" : 0.000000,\n        \"runtime\" : 0,\n        \"total_ios\" : 0,\n        \"short_ios\" : 0,\n        \"drop_ios\" : 0,\n        \"slat_ns\" : {\n          \"min\" : 0,\n          \"max\" : 0,\n          \"mean\" : 0.000000,\n          \"stddev\" : 0.000000,\n          \"N\" : 0\n        },\n        \"clat_ns\" : {\n          \"min\" : 0,\n          \"max\" : 0,\n          \"mean\" : 0.000000,\n          \"stddev\" : 0.000000,\n          \"N\" : 0\n        },\n        \"lat_ns\" : {\n          \"min\" : 0,\n          \"max\" : 0,\n          \"mean\" : 0.000000,\n          \"stddev\" : 0.000000,\n          \"N\" : 0\n        },\n        \"bw_min\" : 0,\n        \"bw_max\" : 0,\n        \"bw_agg\" : 0.000000,\n        \"bw_mean\" : 0.000000,\n        \"bw_dev\" : 0.000000,\n        \"bw_samples\" : 0,\n        \"iops_min\" : 0,\n        \"iops_max\" : 0,\n        \"iops_mean\" : 0.000000,\n        \"iops_stddev\" : 0.000000,\n        \"iops_samples\" : 0\n      },\n      \"write\" : {\n        \"io_bytes\" : 268435456,\n        \"io_kbytes\" : 262144,\n        \"bw_bytes\" : 498950661,\n        \"bw\" : 487256,\n        \"iops\" : 475.836431,\n        \"runtime\" : 538,\n        \"total_ios\" : 256,\n        \"short_ios\" : 0,\n        \"drop_ios\" : 0,\n        \"slat_ns\" : {\n          \"min\" : 1539269,\n          \"max\" : 4558023,\n          \"mean\" : 2086868.367188,\n          \"stddev\" : 369867.941959,\n          \"N\" : 256\n        },\n        \"clat_ns\" : {\n          \"min\" : 2187,\n          \"max\" : 12345,\n          \"mean\" : 5211.480469,\n          \"stddev\" : 2075.655952,\n          \"N\" : 256,\n          \"percentile\" : {\n            \"1.000000\" : 2416,\n            \"5.000000\" : 2736,\n            \"10.000000\" : 3056,\n            \"20.000000\" : 3472,\n            \"30.000000\" : 3760,\n            \"40.000000\" : 4192,\n            \"50.000000\" : 4704,\n            \"60.000000\" : 5088,\n            \"70.000000\" : 5984,\n            \"80.000000\" : 6688,\n            \"90.000000\" : 8384,\n            \"95.000000\" : 9792,\n            \"99.000000\" : 10816,\n            \"99.500000\" : 11072,\n            \"99.900000\" : 12352,\n            \"99.950000\" : 12352,\n            \"99.990000\" : 12352\n          }\n        },\n        \"lat_ns\" : {\n          \"min\" : 1543720,\n          \"max\" : 4569773,\n          \"mean\" : 2093747.851562,\n          \"stddev\" : 371223.910242,\n          \"N\" : 256\n        },\n        \"bw_min\" : 488773,\n        \"bw_max\" : 488773,\n        \"bw_agg\" : 100.000000,\n        \"bw_mean\" : 488773.000000,\n        \"bw_dev\" : 0.000000,\n        \"bw_samples\" : 1,\n        \"iops_min\" : 477,\n        \"iops_max\" : 477,\n        \"iops_mean\" : 477.000000,\n        \"iops_stddev\" : 0.000000,\n        \"iops_samples\" : 1\n      },\n      \"trim\" : {\n        \"io_bytes\" : 0,\n        \"io_kbytes\" : 0,\n        \"bw_bytes\" : 0,\n        \"bw\" : 0,\n        \"iops\" : 0.000000,\n        \"runtime\" : 0,\n        \"total_ios\" : 0,\n        \"short_ios\" : 0,\n        \"drop_ios\" : 0,\n        \"slat_ns\" : {\n          \"min\" : 0,\n          \"max\" : 0,\n          \"mean\" : 0.000000,\n          \"stddev\" : 0.000000,\n          \"N\" : 0\n        },\n        \"clat_ns\" : {\n          \"min\" : 0,\n          \"max\" : 0,\n          \"mean\" : 0.000000,\n          \"stddev\" : 0.000000,\n          \"N\" : 0\n        },\n        \"lat_ns\" : {\n          \"min\" : 0,\n          \"max\" : 0,\n          \"mean\" : 0.000000,\n          \"stddev\" : 0.000000,\n          \"N\" : 0\n        },\n        \"bw_min\" : 0,\n        \"bw_max\" : 0,\n        \"bw_agg\" : 0.000000,\n        \"bw_mean\" : 0.000000,\n        \"bw_dev\" : 0.000000,\n        \"bw_samples\" : 0,\n        \"iops_min\" : 0,\n        \"iops_max\" : 0,\n        \"iops_mean\" : 0.000000,\n        \"iops_stddev\" : 0.000000,\n        \"iops_samples\" : 0\n      },\n      \"sync\" : {\n        \"total_ios\" : 0,\n        \"lat_ns\" : {\n          \"min\" : 0,\n          \"max\" : 0,\n          \"mean\" : 0.000000,\n          \"stddev\" : 0.000000,\n          \"N\" : 0\n        }\n      },\n      \"job_runtime\" : 537,\n      \"usr_cpu\" : 1.303538,\n      \"sys_cpu\" : 90.875233,\n      \"ctx\" : 1,\n      \"majf\" : 1,\n      \"minf\" : 11,\n      \"iodepth_level\" : {\n        \"1\" : 100.000000,\n        \"2\" : 0.000000,\n        \"4\" : 0.000000,\n        \"8\" : 0.000000,\n        \"16\" : 0.000000,\n        \"32\" : 0.000000,\n        \">=64\" : 0.000000\n      },\n      \"iodepth_submit\" : {\n        \"0\" : 0.000000,\n        \"4\" : 100.000000,\n        \"8\" : 0.000000,\n        \"16\" : 0.000000,\n        \"32\" : 0.000000,\n        \"64\" : 0.000000,\n        \">=64\" : 0.000000\n      },\n      \"iodepth_complete\" : {\n        \"0\" : 0.000000,\n        \"4\" : 100.000000,\n        \"8\" : 0.000000,\n        \"16\" : 0.000000,\n        \"32\" : 0.000000,\n        \"64\" : 0.000000,\n        \">=64\" : 0.000000\n      },\n      \"latency_ns\" : {\n        \"2\" : 0.000000,\n        \"4\" : 0.000000,\n        \"10\" : 0.000000,\n        \"20\" : 0.000000,\n        \"50\" : 0.000000,\n        \"100\" : 0.000000,\n        \"250\" : 0.000000,\n        \"500\" : 0.000000,\n        \"750\" : 0.000000,\n        \"1000\" : 0.000000\n      },\n      \"latency_us\" : {\n        \"2\" : 0.000000,\n        \"4\" : 34.375000,\n        \"10\" : 62.500000,\n        \"20\" : 3.125000,\n        \"50\" : 0.000000,\n        \"100\" : 0.000000,\n        \"250\" : 0.000000,\n        \"500\" : 0.000000,\n        \"750\" : 0.000000,\n        \"1000\" : 0.000000\n      },\n      \"latency_ms\" : {\n        \"2\" : 0.000000,\n        \"4\" : 0.000000,\n        \"10\" : 0.000000,\n        \"20\" : 0.000000,\n        \"50\" : 0.000000,\n        \"100\" : 0.000000,\n        \"250\" : 0.000000,\n        \"500\" : 0.000000,\n        \"750\" : 0.000000,\n        \"1000\" : 0.000000,\n        \"2000\" : 0.000000,\n        \">=2000\" : 0.000000\n      },\n      \"latency_depth\" : 1,\n      \"latency_target\" : 0,\n      \"latency_percentile\" : 100.000000,\n      \"latency_window\" : 0\n    }\n  ],\n  \"disk_util\" : [\n    {\n      \"name\" : \"sdd\",\n      \"read_ios\" : 0,\n      \"write_ios\" : 0,\n      \"read_merges\" : 0,\n      \"write_merges\" : 0,\n      \"read_ticks\" : 0,\n      \"write_ticks\" : 0,\n      \"in_queue\" : 0,\n      \"util\" : 0.000000\n    }\n  ]\n}\n\n\n$ /usr/bin/fio --name=agent_disk_test --filename=/home/disha/Benchmarking-Agent/.benchmark-agent-fio-test.bin --size=256M --ioengine=libaio --direct=0 --time_based=0 --group_reporting --output-format=json --rw=read --bs=1M --iodepth=1\n{\n  \"fio version\" : \"fio-3.28\",\n  \"timestamp\" : 1796895137,\n  \"timestamp_ms\" : 1796895137090,\n  \"time\" : \"Thu Dec 10 15:02:17 2026\",\n  \"jobs\" : [\n    {\n      \"jobname\" : \"agent_disk_test\",\n      \"groupid\" : 0,\n      \"error\" : 0,\n      \"eta\" : 2147483647,\n      \"elapsed\" : 1,\n      \"job options\" : {\n        \"name\" : \"agent_disk_test\",\n        \"filename\" : \"/home/disha/Benchmarking-Agent/.benchmark-agent-fio-test.bin\",\n        \"size\" : \"256M\",\n        \"ioengine\" : \"libaio\",\n        \"direct\" : \"0\",\n        \"time_based\" : \"0\",\n        \"rw\" : \"read\",\n        \"bs\" : \"1M\",\n        \"iodepth\" : \"1\"\n      },\n      \"read\" : {\n        \"io_bytes\" : 268435456,\n        \"io_kbytes\" : 262144,\n        \"bw_bytes\" : 604584360,\n        \"bw\" : 590414,\n        \"iops\" : 576.576577,\n        \"runtime\" : 444,\n        \"total_ios\" : 256,\n        \"short_ios\" : 0,\n        \"drop_ios\" : 0,\n        \"slat_ns\" : {\n          \"min\" : 107388,\n          \"max\" : 8162091,\n          \"mean\" : 1010362.429688,\n          \"stddev\" : 1126742.092742,\n          \"N\" : 256\n        },\n        \"clat_ns\" : {\n          \"min\" : 747,\n          \"max\" : 326095,\n          \"mean\" : 7610.117188,\n          \"stddev\" : 20827.120140,\n          \"N\" : 256,\n          \"percentile\" : {\n            \"1.000000\" : 748,\n            \"5.000000\" : 788,\n            \"10.000000\" : 804,\n            \"20.000000\" : 932,\n            \"30.000000\" : 1176,\n            \"40.000000\" : 1784,\n            \"50.000000\" : 6048,\n            \"60.000000\" : 8768,\n            \"70.000000\" : 9920,\n            \"80.000000\" : 10816,\n            \"90.000000\" : 12736,\n            \"95.000000\" : 15424,\n            \"99.000000\" : 24192,\n            \"99.500000\" : 48896,\n            \"99.900000\" : 325632,\n            \"99.950000\" : 325632,\n            \"99.990000\" : 325632\n          }\n        },\n        \"lat_ns\" : {\n          \"min\" : 108709,\n          \"max\" : 8174654,\n          \"mean\" : 1019915.257813,\n          \"stddev\" : 1132277.452720,\n          \"N\" : 256\n        },\n        \"bw_min\" : 0,\n        \"bw_max\" : 0,\n        \"bw_agg\" : 0.000000,\n        \"bw_mean\" : 0.000000,\n        \"bw_dev\" : 0.000000,\n        \"bw_samples\" : 0,\n        \"iops_min\" : 0,\n        \"iops_max\" : 0,\n        \"iops_mean\" : 0.000000,\n        \"iops_stddev\" : 0.000000,\n        \"iops_samples\" : 0\n      },\n      \"write\" : {\n        \"io_bytes\" : 0,\n        \"io_kbytes\" : 0,\n        \"bw_bytes\" : 0,\n        \"bw\" : 0,\n        \"iops\" : 0.000000,\n        \"runtime\" : 0,\n        \"total_ios\" : 0,\n        \"short_ios\" : 0,\n        \"drop_ios\" : 0,\n        \"slat_ns\" : {\n          \"min\" : 0,\n          \"max\" : 0,\n          \"mean\" : 0.000000,\n          \"stddev\" : 0.000000,\n          \"N\" : 0\n        },\n        \"clat_ns\" : {\n          \"min\" : 0,\n          \"max\" : 0,\n          \"mean\" : 0.000000,\n          \"stddev\" : 0.000000,\n          \"N\" : 0\n        },\n        \"lat_ns\" : {\n          \"min\" : 0,\n          \"max\" : 0,\n          \"mean\" : 0.000000,\n          \"stddev\" : 0.000000,\n          \"N\" : 0\n        },\n        \"bw_min\" : 0,\n        \"bw_max\" : 0,\n        \"bw_agg\" : 0.000000,\n        \"bw_mean\" : 0.000000,\n        \"bw_dev\" : 0.000000,\n        \"bw_samples\" : 0,\n        \"iops_min\" : 0,\n        \"iops_max\" : 0,\n        \"iops_mean\" : 0.000000,\n        \"iops_stddev\" : 0.000000,\n        \"iops_samples\" : 0\n      },\n      \"trim\" : {\n        \"io_bytes\" : 0,\n        \"io_kbytes\" : 0,\n        \"bw_bytes\" : 0,\n        \"bw\" : 0,\n        \"iops\" : 0.000000,\n        \"runtime\" : 0,\n        \"total_ios\" : 0,\n        \"short_ios\" : 0,\n        \"drop_ios\" : 0,\n        \"slat_ns\" : {\n          \"min\" : 0,\n          \"max\" : 0,\n          \"mean\" : 0.000000,\n          \"stddev\" : 0.000000,\n          \"N\" : 0\n        },\n        \"clat_ns\" : {\n          \"min\" : 0,\n          \"max\" : 0,\n          \"mean\" : 0.000000,\n          \"stddev\" : 0.000000,\n          \"N\" : 0\n        },\n        \"lat_ns\" : {\n          \"min\" : 0,\n          \"max\" : 0,\n          \"mean\" : 0.000000,\n          \"stddev\" : 0.000000,\n          \"N\" : 0\n        },\n        \"bw_min\" : 0,\n        \"bw_max\" : 0,\n        \"bw_agg\" : 0.000000,\n        \"bw_mean\" : 0.000000,\n        \"bw_dev\" : 0.000000,\n        \"bw_samples\" : 0,\n        \"iops_min\" : 0,\n        \"iops_max\" : 0,\n        \"iops_mean\" : 0.000000,\n        \"iops_stddev\" : 0.000000,\n        \"iops_samples\" : 0\n      },\n      \"sync\" : {\n        \"total_ios\" : 0,\n        \"lat_ns\" : {\n          \"min\" : 0,\n          \"max\" : 0,\n          \"mean\" : 0.000000,\n          \"stddev\" : 0.000000,\n          \"N\" : 0\n        }\n      },\n      \"job_runtime\" : 443,\n      \"usr_cpu\" : 1.580135,\n      \"sys_cpu\" : 71.331828,\n      \"ctx\" : 75,\n      \"majf\" : 0,\n      \"minf\" : 269,\n      \"iodepth_level\" : {\n        \"1\" : 100.000000,\n        \"2\" : 0.000000,\n        \"4\" : 0.000000,\n        \"8\" : 0.000000,\n        \"16\" : 0.000000,\n        \"32\" : 0.000000,\n        \">=64\" : 0.000000\n      },\n      \"iodepth_submit\" : {\n        \"0\" : 0.000000,\n        \"4\" : 100.000000,\n        \"8\" : 0.000000,\n        \"16\" : 0.000000,\n        \"32\" : 0.000000,\n        \"64\" : 0.000000,\n        \">=64\" : 0.000000\n      },\n      \"iodepth_complete\" : {\n        \"0\" : 0.000000,\n        \"4\" : 100.000000,\n        \"8\" : 0.000000,\n        \"16\" : 0.000000,\n        \"32\" : 0.000000,\n        \"64\" : 0.000000,\n        \">=64\" : 0.000000\n      },\n      \"latency_ns\" : {\n        \"2\" : 0.000000,\n        \"4\" : 0.000000,\n        \"10\" : 0.000000,\n        \"20\" : 0.000000,\n        \"50\" : 0.000000,\n        \"100\" : 0.000000,\n        \"250\" : 0.000000,\n        \"500\" : 0.000000,\n        \"750\" : 1.171875,\n        \"1000\" : 23.046875\n      },\n      \"latency_us\" : {\n        \"2\" : 17.578125,\n        \"4\" : 4.687500,\n        \"10\" : 25.781250,\n        \"20\" : 25.781250,\n        \"50\" : 1.562500,\n        \"100\" : 0.000000,\n        \"250\" : 0.000000,\n        \"500\" : 0.390625,\n        \"750\" : 0.000000,\n        \"1000\" : 0.000000\n      },\n      \"latency_ms\" : {\n        \"2\" : 0.000000,\n        \"4\" : 0.000000,\n        \"10\" : 0.000000,\n        \"20\" : 0.000000,\n        \"50\" : 0.000000,\n        \"100\" : 0.000000,\n        \"250\" : 0.000000,\n        \"500\" : 0.000000,\n        \"750\" : 0.000000,\n        \"1000\" : 0.000000,\n        \"2000\" : 0.000000,\n        \">=2000\" : 0.000000\n      },\n      \"latency_depth\" : 1,\n      \"latency_target\" : 0,\n      \"latency_percentile\" : 100.000000,\n      \"latency_window\" : 0\n    }\n  ],\n  \"disk_util\" : [\n    {\n      \"name\" : \"sdd\",\n      \"read_ios\" : 104,\n      \"write_ios\" : 169,\n      \"read_merges\" : 0,\n      \"write_merges\" : 0,\n      \"read_ticks\" : 262,\n      \"write_ticks\" : 24816,\n      \"in_queue\" : 25077,\n      \"util\" : 77.419355\n    }\n  ]\n}\n\n\n$ /usr/bin/fio --name=agent_disk_test --filename=/home/disha/Benchmarking-Agent/.benchmark-agent-fio-test.bin --size=256M --ioengine=libaio --direct=0 --time_based=0 --group_reporting --output-format=json --rw=randread --bs=4k --iodepth=16\n{\n  \"fio version\" : \"fio-3.28\",\n  \"timestamp\" : 1796895156,\n  \"timestamp_ms\" : 1796895156356,\n  \"time\" : \"Thu Dec 10 15:02:36 2026\",\n  \"jobs\" : [\n    {\n      \"jobname\" : \"agent_disk_test\",\n      \"groupid\" : 0,\n      \"error\" : 0,\n      \"eta\" : 0,\n      \"elapsed\" : 20,\n      \"job options\" : {\n        \"name\" : \"agent_disk_test\",\n        \"filename\" : \"/home/disha/Benchmarking-Agent/.benchmark-agent-fio-test.bin\",\n        \"size\" : \"256M\",\n        \"ioengine\" : \"libaio\",\n        \"direct\" : \"0\",\n        \"time_based\" : \"0\",\n        \"rw\" : \"randread\",\n        \"bs\" : \"4k\",\n        \"iodepth\" : \"16\"\n      },\n      \"read\" : {\n        \"io_bytes\" : 268435456,\n        \"io_kbytes\" : 262144,\n        \"bw_bytes\" : 14178178,\n        \"bw\" : 13845,\n        \"iops\" : 3461.469392,\n        \"runtime\" : 18933,\n        \"total_ios\" : 65536,\n        \"short_ios\" : 0,\n        \"drop_ios\" : 0,\n        \"slat_ns\" : {\n          \"min\" : 156739,\n          \"max\" : 5364565,\n          \"mean\" : 279629.672699,\n          \"stddev\" : 117389.454983,\n          \"N\" : 65536\n        },\n        \"clat_ns\" : {\n          \"min\" : 5117,\n          \"max\" : 23292041,\n          \"mean\" : 4312325.080749,\n          \"stddev\" : 1033178.956932,\n          \"N\" : 65536,\n          \"percentile\" : {\n            \"1.000000\" : 3194880,\n            \"5.000000\" : 3325952,\n            \"10.000000\" : 3424256,\n            \"20.000000\" : 3588096,\n            \"30.000000\" : 3719168,\n            \"40.000000\" : 3883008,\n            \"50.000000\" : 4046848,\n            \"60.000000\" : 4227072,\n            \"70.000000\" : 4489216,\n            \"80.000000\" : 4882432,\n            \"90.000000\" : 5472256,\n            \"95.000000\" : 6062080,\n            \"99.000000\" : 8028160,\n            \"99.500000\" : 8847360,\n            \"99.900000\" : 13172736,\n            \"99.950000\" : 15532032,\n            \"99.990000\" : 22937600\n          }\n        },\n        \"lat_ns\" : {\n          \"min\" : 388217,\n          \"max\" : 23586091,\n          \"mean\" : 4592744.707596,\n          \"stddev\" : 1085059.425831,\n          \"N\" : 65536\n        },\n        \"bw_min\" : 7552,\n        \"bw_max\" : 16135,\n        \"bw_agg\" : 100.000000,\n        \"bw_mean\" : 13846.324324,\n        \"bw_dev\" : 1650.836809,\n        \"bw_samples\" : 37,\n        \"iops_min\" : 1888,\n        \"iops_max\" : 4033,\n        \"iops_mean\" : 3461.243243,\n        \"iops_stddev\" : 412.627247,\n        \"iops_samples\" : 37\n      },\n      \"write\" : {\n        \"io_bytes\" : 0,\n        \"io_kbytes\" : 0,\n        \"bw_bytes\" : 0,\n        \"bw\" : 0,\n        \"iops\" : 0.000000,\n        \"runtime\" : 0,\n        \"total_ios\" : 0,\n        \"short_ios\" : 0,\n        \"drop_ios\" : 0,\n        \"slat_ns\" : {\n          \"min\" : 0,\n          \"max\" : 0,\n          \"mean\" : 0.000000,\n          \"stddev\" : 0.000000,\n          \"N\" : 0\n        },\n        \"clat_ns\" : {\n          \"min\" : 0,\n          \"max\" : 0,\n          \"mean\" : 0.000000,\n          \"stddev\" : 0.000000,\n          \"N\" : 0\n        },\n        \"lat_ns\" : {\n          \"min\" : 0,\n          \"max\" : 0,\n          \"mean\" : 0.000000,\n          \"stddev\" : 0.000000,\n          \"N\" : 0\n        },\n        \"bw_min\" : 0,\n        \"bw_max\" : 0,\n        \"bw_agg\" : 0.000000,\n        \"bw_mean\" : 0.000000,\n        \"bw_dev\" : 0.000000,\n        \"bw_samples\" : 0,\n        \"iops_min\" : 0,\n        \"iops_max\" : 0,\n        \"iops_mean\" : 0.000000,\n        \"iops_stddev\" : 0.000000,\n        \"iops_samples\" : 0\n      },\n      \"trim\" : {\n        \"io_bytes\" : 0,\n        \"io_kbytes\" : 0,\n        \"bw_bytes\" : 0,\n        \"bw\" : 0,\n        \"iops\" : 0.000000,\n        \"runtime\" : 0,\n        \"total_ios\" : 0,\n        \"short_ios\" : 0,\n        \"drop_ios\" : 0,\n        \"slat_ns\" : {\n          \"min\" : 0,\n          \"max\" : 0,\n          \"mean\" : 0.000000,\n          \"stddev\" : 0.000000,\n          \"N\" : 0\n        },\n        \"clat_ns\" : {\n          \"min\" : 0,\n          \"max\" : 0,\n          \"mean\" : 0.000000,\n          \"stddev\" : 0.000000,\n          \"N\" : 0\n        },\n        \"lat_ns\" : {\n          \"min\" : 0,\n          \"max\" : 0,\n          \"mean\" : 0.000000,\n          \"stddev\" : 0.000000,\n          \"N\" : 0\n        },\n        \"bw_min\" : 0,\n        \"bw_max\" : 0,\n        \"bw_agg\" : 0.000000,\n        \"bw_mean\" : 0.000000,\n        \"bw_dev\" : 0.000000,\n        \"bw_samples\" : 0,\n        \"iops_min\" : 0,\n        \"iops_max\" : 0,\n        \"iops_mean\" : 0.000000,\n        \"iops_stddev\" : 0.000000,\n        \"iops_samples\" : 0\n      },\n      \"sync\" : {\n        \"total_ios\" : 0,\n        \"lat_ns\" : {\n          \"min\" : 0,\n          \"max\" : 0,\n          \"mean\" : 0.000000,\n          \"stddev\" : 0.000000,\n          \"N\" : 0\n        }\n      },\n      \"job_runtime\" : 18932,\n      \"usr_cpu\" : 3.132263,\n      \"sys_cpu\" : 15.492288,\n      \"ctx\" : 65534,\n      \"majf\" : 0,\n      \"minf\" : 38,\n      \"iodepth_level\" : {\n        \"1\" : 0.100000,\n        \"2\" : 0.100000,\n        \"4\" : 0.100000,\n        \"8\" : 0.100000,\n        \"16\" : 99.977112,\n        \"32\" : 0.000000,\n        \">=64\" : 0.000000\n      },\n      \"iodepth_submit\" : {\n        \"0\" : 0.000000,\n        \"4\" : 100.000000,\n        \"8\" : 0.000000,\n        \"16\" : 0.000000,\n        \"32\" : 0.000000,\n        \"64\" : 0.000000,\n        \">=64\" : 0.000000\n      },\n      \"iodepth_complete\" : {\n        \"0\" : 0.000000,\n        \"4\" : 99.998474,\n        \"8\" : 0.000000,\n        \"16\" : 0.100000,\n        \"32\" : 0.000000,\n        \"64\" : 0.000000,\n        \">=64\" : 0.000000\n      },\n      \"latency_ns\" : {\n        \"2\" : 0.000000,\n        \"4\" : 0.000000,\n        \"10\" : 0.000000,\n        \"20\" : 0.000000,\n        \"50\" : 0.000000,\n        \"100\" : 0.000000,\n        \"250\" : 0.000000,\n        \"500\" : 0.000000,\n        \"750\" : 0.000000,\n        \"1000\" : 0.000000\n      },\n      \"latency_us\" : {\n        \"2\" : 0.000000,\n        \"4\" : 0.000000,\n        \"10\" : 0.010000,\n        \"20\" : 0.000000,\n        \"50\" : 0.000000,\n        \"100\" : 0.000000,\n        \"250\" : 0.000000,\n        \"500\" : 0.010000,\n        \"750\" : 0.000000,\n        \"1000\" : 0.010000\n      },\n      \"latency_ms\" : {\n        \"2\" : 0.010000,\n        \"4\" : 46.885681,\n        \"10\" : 52.822876,\n        \"20\" : 0.262451,\n        \"50\" : 0.018311,\n        \"100\" : 0.000000,\n        \"250\" : 0.000000,\n        \"500\" : 0.000000,\n        \"750\" : 0.000000,\n        \"1000\" : 0.000000,\n        \"2000\" : 0.000000,\n        \">=2000\" : 0.000000\n      },\n      \"latency_depth\" : 16,\n      \"latency_target\" : 0,\n      \"latency_percentile\" : 100.000000,\n      \"latency_window\" : 0\n    }\n  ],\n  \"disk_util\" : [\n    {\n      \"name\" : \"sdd\",\n      \"read_ios\" : 64964,\n      \"write_ios\" : 2,\n      \"read_merges\" : 0,\n      \"write_merges\" : 15,\n      \"read_ticks\" : 15243,\n      \"write_ticks\" : 6,\n      \"in_queue\" : 15253,\n      \"util\" : 69.994165\n    }\n  ]\n}\n\n\n$ /usr/bin/fio --name=agent_disk_test --filename=/home/disha/Benchmarking-Agent/.benchmark-agent-fio-test.bin --size=256M --ioengine=libaio --direct=0 --time_based=0 --group_reporting --output-format=json --rw=randwrite --bs=4k --iodepth=16\n{\n  \"fio version\" : \"fio-3.28\",\n  \"timestamp\" : 1796895157,\n  \"timestamp_ms\" : 1796895157283,\n  \"time\" : \"Thu Dec 10 15:02:37 2026\",\n  \"jobs\" : [\n    {\n      \"jobname\" : \"agent_disk_test\",\n      \"groupid\" : 0,\n      \"error\" : 0,\n      \"eta\" : 2147483647,\n      \"elapsed\" : 1,\n      \"job options\" : {\n        \"name\" : \"agent_disk_test\",\n        \"filename\" : \"/home/disha/Benchmarking-Agent/.benchmark-agent-fio-test.bin\",\n        \"size\" : \"256M\",\n        \"ioengine\" : \"libaio\",\n        \"direct\" : \"0\",\n        \"time_based\" : \"0\",\n        \"rw\" : \"randwrite\",\n        \"bs\" : \"4k\",\n        \"iodepth\" : \"16\"\n      },\n      \"read\" : {\n        \"io_bytes\" : 0,\n        \"io_kbytes\" : 0,\n        \"bw_bytes\" : 0,\n        \"bw\" : 0,\n        \"iops\" : 0.000000,\n        \"runtime\" : 0,\n        \"total_ios\" : 0,\n        \"short_ios\" : 0,\n        \"drop_ios\" : 0,\n        \"slat_ns\" : {\n          \"min\" : 0,\n          \"max\" : 0,\n          \"mean\" : 0.000000,\n          \"stddev\" : 0.000000,\n          \"N\" : 0\n        },\n        \"clat_ns\" : {\n          \"min\" : 0,\n          \"max\" : 0,\n          \"mean\" : 0.000000,\n          \"stddev\" : 0.000000,\n          \"N\" : 0\n        },\n        \"lat_ns\" : {\n          \"min\" : 0,\n          \"max\" : 0,\n          \"mean\" : 0.000000,\n          \"stddev\" : 0.000000,\n          \"N\" : 0\n        },\n        \"bw_min\" : 0,\n        \"bw_max\" : 0,\n        \"bw_agg\" : 0.000000,\n        \"bw_mean\" : 0.000000,\n        \"bw_dev\" : 0.000000,\n        \"bw_samples\" : 0,\n        \"iops_min\" : 0,\n        \"iops_max\" : 0,\n        \"iops_mean\" : 0.000000,\n        \"iops_stddev\" : 0.000000,\n        \"iops_samples\" : 0\n      },\n      \"write\" : {\n        \"io_bytes\" : 268435456,\n        \"io_kbytes\" : 262144,\n        \"bw_bytes\" : 448139325,\n        \"bw\" : 437636,\n        \"iops\" : 109409.015025,\n        \"runtime\" : 599,\n        \"total_ios\" : 65536,\n        \"short_ios\" : 0,\n        \"drop_ios\" : 0,\n        \"slat_ns\" : {\n          \"min\" : 4444,\n          \"max\" : 1251477,\n          \"mean\" : 6398.256866,\n          \"stddev\" : 10858.450024,\n          \"N\" : 65536\n        },\n        \"clat_ns\" : {\n          \"min\" : 1908,\n          \"max\" : 2038892,\n          \"mean\" : 113852.887161,\n          \"stddev\" : 54393.896271,\n          \"N\" : 65536,\n          \"percentile\" : {\n            \"1.000000\" : 92672,\n            \"5.000000\" : 93696,\n            \"10.000000\" : 94720,\n            \"20.000000\" : 96768,\n            \"30.000000\" : 98816,\n            \"40.000000\" : 100864,\n            \"50.000000\" : 102912,\n            \"60.000000\" : 104960,\n            \"70.000000\" : 108032,\n            \"80.000000\" : 116224,\n            \"90.000000\" : 140288,\n            \"95.000000\" : 164864,\n            \"99.000000\" : 257024,\n            \"99.500000\" : 333824,\n            \"99.900000\" : 856064,\n            \"99.950000\" : 921600,\n            \"99.990000\" : 2039808\n          }\n        },\n        \"lat_ns\" : {\n          \"min\" : 7132,\n          \"max\" : 2049103,\n          \"mean\" : 120325.166641,\n          \"stddev\" : 56364.522971,\n          \"N\" : 65536\n        },\n        \"bw_min\" : 433144,\n        \"bw_max\" : 433144,\n        \"bw_agg\" : 98.973563,\n        \"bw_mean\" : 433144.000000,\n        \"bw_dev\" : 0.000000,\n        \"bw_samples\" : 1,\n        \"iops_min\" : 108286,\n        \"iops_max\" : 108286,\n        \"iops_mean\" : 108286.000000,\n        \"iops_stddev\" : 0.000000,\n        \"iops_samples\" : 1\n      },\n      \"trim\" : {\n        \"io_bytes\" : 0,\n        \"io_kbytes\" : 0,\n        \"bw_bytes\" : 0,\n        \"bw\" : 0,\n        \"iops\" : 0.000000,\n        \"runtime\" : 0,\n        \"total_ios\" : 0,\n        \"short_ios\" : 0,\n        \"drop_ios\" : 0,\n        \"slat_ns\" : {\n          \"min\" : 0,\n          \"max\" : 0,\n          \"mean\" : 0.000000,\n          \"stddev\" : 0.000000,\n          \"N\" : 0\n        },\n        \"clat_ns\" : {\n          \"min\" : 0,\n          \"max\" : 0,\n          \"mean\" : 0.000000,\n          \"stddev\" : 0.000000,\n          \"N\" : 0\n        },\n        \"lat_ns\" : {\n          \"min\" : 0,\n          \"max\" : 0,\n          \"mean\" : 0.000000,\n          \"stddev\" : 0.000000,\n          \"N\" : 0\n        },\n        \"bw_min\" : 0,\n        \"bw_max\" : 0,\n        \"bw_agg\" : 0.000000,\n        \"bw_mean\" : 0.000000,\n        \"bw_dev\" : 0.000000,\n        \"bw_samples\" : 0,\n        \"iops_min\" : 0,\n        \"iops_max\" : 0,\n        \"iops_mean\" : 0.000000,\n        \"iops_stddev\" : 0.000000,\n        \"iops_samples\" : 0\n      },\n      \"sync\" : {\n        \"total_ios\" : 0,\n        \"lat_ns\" : {\n          \"min\" : 0,\n          \"max\" : 0,\n          \"mean\" : 0.000000,\n          \"stddev\" : 0.000000,\n          \"N\" : 0\n        }\n      },\n      \"job_runtime\" : 598,\n      \"usr_cpu\" : 7.190635,\n      \"sys_cpu\" : 84.782609,\n      \"ctx\" : 7,\n      \"majf\" : 0,\n      \"minf\" : 12,\n      \"iodepth_level\" : {\n        \"1\" : 0.100000,\n        \"2\" : 0.100000,\n        \"4\" : 0.100000,\n        \"8\" : 0.100000,\n        \"16\" : 99.977112,\n        \"32\" : 0.000000,\n        \">=64\" : 0.000000\n      },\n      \"iodepth_submit\" : {\n        \"0\" : 0.000000,\n        \"4\" : 100.000000,\n        \"8\" : 0.000000,\n        \"16\" : 0.000000,\n        \"32\" : 0.000000,\n        \"64\" : 0.000000,\n        \">=64\" : 0.000000\n      },\n      \"iodepth_complete\" : {\n        \"0\" : 0.000000,\n        \"4\" : 99.998474,\n        \"8\" : 0.000000,\n        \"16\" : 0.100000,\n        \"32\" : 0.000000,\n        \"64\" : 0.000000,\n        \">=64\" : 0.000000\n      },\n      \"latency_ns\" : {\n        \"2\" : 0.000000,\n        \"4\" : 0.000000,\n        \"10\" : 0.000000,\n        \"20\" : 0.000000,\n        \"50\" : 0.000000,\n        \"100\" : 0.000000,\n        \"250\" : 0.000000,\n        \"500\" : 0.000000,\n        \"750\" : 0.000000,\n        \"1000\" : 0.000000\n      },\n      \"latency_us\" : {\n        \"2\" : 0.010000,\n        \"4\" : 0.000000,\n        \"10\" : 0.010000,\n        \"20\" : 0.010000,\n        \"50\" : 0.010000,\n        \"100\" : 36.524963,\n        \"250\" : 62.379456,\n        \"500\" : 0.825500,\n        \"750\" : 0.094604,\n        \"1000\" : 0.120544\n      },\n      \"latency_ms\" : {\n        \"2\" : 0.025940,\n        \"4\" : 0.019836,\n        \"10\" : 0.000000,\n        \"20\" : 0.000000,\n        \"50\" : 0.000000,\n        \"100\" : 0.000000,\n        \"250\" : 0.000000,\n        \"500\" : 0.000000,\n        \"750\" : 0.000000,\n        \"1000\" : 0.000000,\n        \"2000\" : 0.000000,\n        \">=2000\" : 0.000000\n      },\n      \"latency_depth\" : 16,\n      \"latency_target\" : 0,\n      \"latency_percentile\" : 100.000000,\n      \"latency_window\" : 0\n    }\n  ],\n  \"disk_util\" : [\n    {\n      \"name\" : \"sdd\",\n      \"read_ios\" : 0,\n      \"write_ios\" : 17,\n      \"read_merges\" : 0,\n      \"write_merges\" : 4,\n      \"read_ticks\" : 0,\n      \"write_ticks\" : 22,\n      \"in_queue\" : 22,\n      \"util\" : 0.000000\n    }\n  ]\n}\n\n",
+            "stderr": "",
+            "environment": "WSL2"
+        },
+        {
+            "id": "6fb72502",
+            "benchmark": "network",
+            "benchmark_name": "Network latency",
+            "timestamp": "2026-12-10T15:02:39+05:30",
+            "status": "success",
+            "command": [
+                "/usr/bin/ping",
+                "-c",
+                "5",
+                "-W",
+                "2",
+                "1.1.1.1"
+            ],
+            "config": {
+                "tool": "ping",
+                "host": "1.1.1.1",
+                "count": 5,
+                "timeout_seconds": 2
+            },
+            "duration_seconds": 1.87,
+            "metrics": {
+                "min_ms": 9.895,
+                "average_ms": 28.229,
+                "max_ms": 49.972,
+                "packet_loss_percent": 0
+            },
+            "stdout": "PING 1.1.1.1 (1.1.1.1) 56(84) bytes of data.\n64 bytes from 1.1.1.1: icmp_seq=1 ttl=56 time=20.7 ms\n64 bytes from 1.1.1.1: icmp_seq=2 ttl=56 time=50.0 ms\n64 bytes from 1.1.1.1: icmp_seq=3 ttl=56 time=47.2 ms\n64 bytes from 1.1.1.1: icmp_seq=4 ttl=56 time=13.3 ms\n64 bytes from 1.1.1.1: icmp_seq=5 ttl=56 time=9.90 ms\n\n--- 1.1.1.1 ping statistics ---\n5 packets transmitted, 5 received, 0% packet loss, time 4003ms\nrtt min/avg/max/mdev = 9.895/28.229/49.972/17.027 ms\n",
+            "stderr": "",
+            "environment": "WSL2"
+        },
+        {
+            "id": "9ca2dc25",
+            "benchmark": "system_monitor",
+            "benchmark_name": "System resource snapshot",
+            "timestamp": "2026-12-10T15:02:39+05:30",
+            "status": "success",
+            "command": "Read /proc and filesystem counters",
+            "config": {},
+            "duration_seconds": 0.0,
+            "metrics": {
+                "timestamp": "2026-12-10T15:02:39.303609+05:30",
+                "cpu_logical_count": 8,
+                "load_average": [
+                    1.25927734375,
+                    0.47998046875,
+                    0.1767578125
+                ],
+                "memory": {
+                    "MemTotal": 2911084544,
+                    "MemAvailable": 2414858240
+                },
+                "swap": {
+                    "SwapTotal": 1073741824,
+                    "SwapFree": 1073741824
+                },
+                "disk": {
+                    "root_filesystem": {
+                        "total_bytes": 1081101176832,
+                        "used_bytes": 3048722432,
+                        "free_bytes": 1023060099072,
+                        "used_percent": 0.28
+                    }
+                },
+                "network": {
+                    "eth0": {
+                        "rx_bytes": 57887921,
+                        "tx_bytes": 1198376
+                    }
+                },
+                "temperatures": "Not exposed by this WSL/Linux environment unless a sensor interface is available."
+            },
+            "stdout": "",
+            "stderr": "",
+            "environment": "WSL2"
+        },
+        {
+            "timestamp": "2026-12-10T09:32:41.3923861Z",
+            "benchmark": "gpu_d3d",
+            "benchmark_name": "Windows Direct3D 11 GPU Compute",
+            "environment": "Windows native (Direct3D 11 Hardware)",
+            "status": "success",
+            "gpu": {
+                "Name": "AMD RadeonT 610M",
+                "DriverVersion": "32.0.21030.11004",
+                "VideoProcessor": "AMD Radeon Graphics Processor (0x1506)",
+                "AdapterRAM": 2147483648,
+                "PNPDeviceID": "PCI\\VEN_1002&DEV_1506&SUBSYS_380E17AA&REV_C2\\4&238538C7&0&0041"
+            },
+            "operating_system": {
+                "Caption": "Microsoft Windows 11 Home Single Language",
+                "Version": "10.0.26300",
+                "OSArchitecture": "64-bit"
+            },
+            "config": {
+                "api": "Direct3D 11",
+                "shader_target": "cs_5_0",
+                "driver_type": "D3D_DRIVER_TYPE_HARDWARE",
+                "compute_elements": 524288,
+                "fma_ops_per_element": 2048,
+                "compute_iterations": 40,
+                "readback_buffer_mib": 16,
+                "admin_required": false
+            },
+            "metrics": {
+                "adapter_name": "AMD RadeonT 610M",
+                "feature_level": "11.0",
+                "dedicated_vram_mib": 2022.5,
+                "shared_system_memory_mib": 2938.6,
+                "verified_math_sample": 1.0414,
+                "compute_duration_ms": 233.5,
+                "compute_gflops": 367.9,
+                "buffer_readback_mibs": 5233.9
+            },
+            "error": null,
+            "note": "No-admin Windows Direct3D 11 hardware compute shader and staging readback measurement.",
+            "source": "Windows PowerShell invoked from WSL; no administrator elevation requested"
+        }
+    ]
+}

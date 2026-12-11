@@ -1,0 +1,98 @@
+{
+  "generated_at": "2026-12-11 13:27:35 IST",
+  "system": {
+    "hostname": "DESKTOP-AUCGNLA",
+    "manufacturer": "LENOVO",
+    "model": "21M3S0AN00",
+    "processor": "AMD Ryzen 5 7535HS with Radeon Graphics",
+    "compiler": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "cores_threads": "6 / 12",
+    "benchmark_cores": 4,
+    "pinned_cpus": "0-3",
+    "windows_ram": "14.78 GB",
+    "wsl_ram": "7.15 GB",
+    "os_version": "Ubuntu 26.04.1 LTS | Microsoft Windows 11 Pro (10.0.26300)",
+    "windows_os": "Microsoft Windows 11 Pro",
+    "windows_os_version": "10.0.26300",
+    "kernel_version": "6.6.87.2-microsoft-standard-WSL2 (#1 SMP PREEMPT_DYNAMIC Thu Jun  5 18:30:46 UTC 2025)",
+    "os_kernel": "6.6.87.2-microsoft-standard-WSL2 (x86_64)"
+  },
+  "summary": {
+    "successful_tests": 6,
+    "failed_tests": 0,
+    "total_tests": 6
+  },
+  "results": [
+    {
+      "benchmark": "memory_latency",
+      "binary": "multichase",
+      "command": "./multichase -m 256m -s 64 -n 5 -a",
+      "pinned_cpus": "0-3",
+      "benchmark_cores": 4,
+      "result": "80.547 ns",
+      "elapsed_sec": 4.03,
+      "status": "SUCCESS"
+    },
+    {
+      "benchmark": "multiload_latency",
+      "binary": "multiload_latency",
+      "command": "./multiload -c simple -m 256m -s 64 -n 2 -a",
+      "pinned_cpus": "0-3",
+      "benchmark_cores": 4,
+      "result": "81.215 ns",
+      "elapsed_sec": 10.8,
+      "status": "SUCCESS"
+    },
+    {
+      "benchmark": "memory_bandwidth",
+      "binary": "multiload",
+      "command": "./multiload -l stream-sum -m 256m -t 2 -n 2",
+      "pinned_cpus": "0-3",
+      "benchmark_cores": 4,
+      "result": "24993.00 MiB/s",
+      "elapsed_sec": 10.67,
+      "status": "SUCCESS"
+    },
+    {
+      "benchmark": "loaded_latency",
+      "binary": "loaded_latency",
+      "command": "./multiload -c chaseload -l stream-sum -m 256m -t 2 -n 2 -a",
+      "pinned_cpus": "0-3",
+      "benchmark_cores": 4,
+      "result": "127.535 ns latency | 14965.00 MiB/s load",
+      "elapsed_sec": 10.64,
+      "status": "SUCCESS"
+    },
+    {
+      "benchmark": "fairness",
+      "binary": "fairness",
+      "command": "./fairness -n 5",
+      "pinned_cpus": "0-3",
+      "benchmark_cores": 4,
+      "result": "Unrelaxed 86.600 ns | Relaxed 104.720 ns",
+      "elapsed_sec": 6.01,
+      "status": "SUCCESS"
+    },
+    {
+      "benchmark": "pingpong",
+      "binary": "pingpong",
+      "command": "./pingpong -u",
+      "pinned_cpus": "0-3",
+      "benchmark_cores": 4,
+      "result": "Avg 205.717 ns (min 201.800, max 212.000)",
+      "elapsed_sec": 7.51,
+      "status": "SUCCESS"
+    }
+  ],
+  "extra_benchmarks": {
+    "cpu_single_events_per_second": 1021.53,
+    "cpu_multi_events_per_second": 3050.37,
+    "cpu_multi_threads": 4,
+    "disk_sequential_read_mib_s": 385.5,
+    "disk_sequential_write_mib_s": 425.2,
+    "network_latency_ms": 13.894,
+    "gpu_compute_gflops": 790.2,
+    "gpu_readback_mib_s": 5813.3,
+    "overall_score": 74.3
+  }
+}

@@ -22,6 +22,7 @@ import performance_scoring
 import gpu_diagnostics
 import scorecard_website
 import windows_gpu_benchmark
+from ram_diagnostics import detect_ram_info, show_ram_info
 
 
 def _load_dotenv():
@@ -1222,6 +1223,24 @@ def _format_multichase_row(key, record):
     return "Completed", status
 
 
+def add_ram_details(system_info):
+    ram_info = detect_ram_info()
+    modules = ram_info.get("modules", [])
+
+    system_info["ram_make"] = ", ".join(dict.fromkeys(
+        m.get("manufacturer") or "Unknown"
+        for m in modules
+    )) or "Unknown"
+
+    system_info["ram_datasheet_url"] = ", ".join(dict.fromkeys(
+        m["datasheet_search_url"]
+        for m in modules
+        if m.get("datasheet_search_url")
+    )) or "Not Available"
+
+    return system_info
+
+
 def format_multichase_results_table(system_info, records):
     """Render the 6-test Google Multichase summary table with Windows/WSL system details."""
     by_key = {}
@@ -1263,6 +1282,8 @@ def format_multichase_results_table(system_info, records):
         f"Kernel Version : {kernel_version}",
         f"Compiler       : {compiler}",
         f"Win / WSL RAM  : {win_ram} / {wsl_ram}",
+        f"RAM Make       : {system_info.get('ram_make', 'Unknown')}",
+        f"RAM Datasheet  : {system_info.get('ram_datasheet_url', 'Not Available')}",
         f"Cores / Threads: {cores_threads} (Host) | Test Cap: {cap_label}",
         "",
         "BENCHMARK RESULTS",
@@ -1349,7 +1370,9 @@ def _print_suite_completion_summary(title, results, run_start, scorecard, report
 def run_multichase_suite(user_request, cores=None):
     """Run all 6 Google Multichase tests, print the summary table, and refresh HTML pages."""
     run_start = time.time()
-    system_info = benchmark_engine.detect_system_info()
+    system_info = add_ram_details(
+        benchmark_engine.detect_system_info()
+    )
     resolved_cores, core_notice = benchmark_engine.resolve_benchmark_cores(cores, system_info.get("logical_cpus"))
     run_system_info = dict(system_info)
     run_system_info["benchmark_cores"] = resolved_cores
@@ -1401,7 +1424,7 @@ def run_multichase_suite(user_request, cores=None):
 def run_full_suite(user_request, cores=None):
     """Run every supported local test, collect native Windows GPU info, then create HTML reports."""
     run_start = time.time()
-    system_info = benchmark_engine.detect_system_info()
+    system_info = add_ram_details(benchmark_engine.detect_system_info())
     resolved_cores, core_notice = benchmark_engine.resolve_benchmark_cores(cores, system_info.get("logical_cpus"))
     run_system_info = dict(system_info)
     run_system_info["benchmark_cores"] = resolved_cores
@@ -1531,7 +1554,9 @@ def _handle_action(user_input, action):
 
     elif action["action"] == "system_info":
         print("\nDetecting local system information...")
-        system_info = benchmark_engine.detect_system_info()
+        system_info = add_ram_details(
+            benchmark_engine.detect_system_info()
+        )
         print("\nDETECTED SYSTEM INFORMATION:")
         for key, value in system_info.items():
             print(f"- {key}: {value}")
@@ -1701,11 +1726,25 @@ def main():
         if user_input.lower() in {"exit", "quit", "q"}:
             print("Exiting AI assistant.")
             break
-
+        
         if not user_input:
             continue
 
+        
         try:
+            if any(phrase in user_input.lower() for phrase in (
+                "ram datasheet",
+                "ram manufacturer",
+                "ram specifications",
+                "ram details",
+                "ram make",
+                "ram model",
+                "memory specifications",
+                "memory manufacturer"
+            )):
+                show_ram_info()
+                continue
+
             data = local_action_for_request(user_input)
             if data is None:
                 data = ask_ai(user_input)
