@@ -504,8 +504,17 @@ Rules:
 9. Use benchmark="all" for all benchmark history.
 10. Use compare_history (with "benchmark": "all" or one benchmark name) when comparing past local runs on this PC. Use compare_laptops (target="all" or peer name) when comparing saved peer/colleague reports.
 11. Use system_info when the user asks about their computer specifications.
-12. If a benchmark request is ambiguous (e.g., 'run the test' without specifying full suite or which component), return action="chat" asking one short clarifying question instead of launching run_full_suite.
-13. Optional "cores" field (integer 1..N or "all"; omit for default 4 cores) may be included on run_full_suite, run_multichase_suite, run_cpu_benchmark, run_disk_benchmark, or run_benchmark when the user specifies a core count (e.g. "on 6 cores", "using 10 cores", "on all cores").
+12. Use ram_diagnostics when the user asks about installed RAM,
+memory make, manufacturer, brand, model, part number,
+hardware specifications or datasheet.
+
+Understand the user's intent regardless of how the question
+is phrased.
+
+Return {"action": "ram_diagnostics"} for these requests.
+Never invent RAM hardware information.
+13. If a benchmark request is ambiguous (e.g., 'run the test' without specifying full suite or which component), return action="chat" asking one short clarifying question instead of launching run_full_suite.
+14. Optional "cores" field (integer 1..N or "all"; omit for default 4 cores) may be included on run_full_suite, run_multichase_suite, run_cpu_benchmark, run_disk_benchmark, or run_benchmark when the user specifies a core count (e.g. "on 6 cores", "using 10 cores", "on all cores").
 """
 
 
@@ -607,6 +616,8 @@ def validate_action(data):
 
     if action == "system_info":
         return {"action": "system_info"}
+    if action == "ram_diagnostics":
+        return {"action": "ram_diagnostics"}
 
     if action == "show_history":
 
@@ -1566,7 +1577,8 @@ def _handle_action(user_input, action):
         )
         print("\nSYSTEM INFORMATION ANALYSIS:")
         print(explanation)
-
+    elif action["action"] == "ram_diagnostics":
+        show_ram_info()
     elif action["action"] == "generate_report":
         print("\nGenerating benchmark performance report...")
         action_start = time.time()
