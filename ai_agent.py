@@ -1732,18 +1732,29 @@ def main():
 
         
         try:
+            
             if any(phrase in user_input.lower() for phrase in (
+                "ram info",
+                "ram information",
                 "ram datasheet",
                 "ram manufacturer",
                 "ram specifications",
                 "ram details",
                 "ram make",
                 "ram model",
+                "ram specs",
+                "memory info",
+                "memory information",
                 "memory specifications",
-                "memory manufacturer"
+                "memory manufacturer",
+                "memory details",
+                "memory specs",
+                "which ram",
+                "ram brand"
             )):
                 show_ram_info()
                 continue
+
 
             data = local_action_for_request(user_input)
             if data is None:
